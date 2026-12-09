@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TENGOK.LAH ✦ Peta Geospasial & Direktori Lahan 17 Kapanewon Kabupaten Sleman</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Bricolage Grotesque"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            paper: '#FAF7F0',
+            ink: '#141519',
+            limepop: '#C8F74A',
+            coral: '#FF6242',
+            skyvibe: '#56C2FF',
+            lilac: '#E5D4FF',
+            butter: '#FFE066',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #FAF7F0;
+      --dot-color: rgba(20, 21, 25, 0.08);
+      --glow-1: rgba(255, 98, 66, 0.16);
+      --glow-2: rgba(86, 194, 255, 0.18);
+      --glow-3: rgba(200, 247, 74, 0.22);
+    }
+
+    body[data-vibe="lilac"] {
+      --bg-main: #F6F2FF;
+      --glow-1: rgba(168, 85, 247, 0.18);
+      --glow-2: rgba(244, 114, 182, 0.16);
+      --glow-3: rgba(103, 232, 249, 0.18);
+    }
+
+    body[data-vibe="mint"] {
+      --bg-main: #F1FAF6;
+      --glow-1: rgba(52, 211, 153, 0.20);
+      --glow-2: rgba(163, 230, 53, 0.18);
+      --glow-3: rgba(56, 189, 248, 0.15);
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: #141519;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease;
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--glow-1), transparent 36%),
+        radial-gradient(circle at 88% 14%, var(--glow-2), transparent 38%),
+        radial-gradient(circle at 60% 90%, var(--glow-3), transparent 42%),
+        radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    }
+
+    body.simbah-active {
+      background: #FFFFFF !important;
+      background-image: none !important;
+      color: #000000 !important;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-9px) rotate(2deg); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-3deg) scale(1); }
+      50% { transform: rotate(3deg) scale(1.04); }
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .animate-float-slow { animation: floatSlow 4.2s ease-in-out infinite; }
+    .animate-wiggle { animation: wiggle 2.8s ease-in-out infinite; }
+    .ticker-track {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: marquee 28s linear infinite;
+    }
+
+    .pop-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 2px solid #141519;
+      box-shadow: 5px 5px 0px #141519;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+    .pop-card-hover:hover {
+      transform: translate(-3px, -4px) rotate(-0.4deg);
+      box-shadow: 8px 9px 0px #141519;
+    }
+
+    .pop-btn {
+      border: 2px solid #141519;
+      box-shadow: 3px 3px 0px #141519;
+      transition: all 0.15s ease;
+    }
+    .pop-btn:hover {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 5px 5px 0px #141519;
+    }
+    .pop-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px #141519;
+    }
+
+    .chip-tab {
+      border: 1.5px solid #141519;
+      background: #FFFFFF;
+      transition: all 0.18s ease;
+    }
+    .chip-tab:hover, .chip-tab.active {
+      background: #141519;
+      color: #C8F74A;
+      transform: translateY(-1px);
+    }
+
+    .acronym-tile {
+      border: 1.5px solid #141519;
+      background: #FFFFFF;
+      color: #141519;
+      transition: all 0.16s ease;
+    }
+    .acronym-tile:hover, .acronym-tile.active {
+      background: #0F766E;
+      color: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow: 2px 2px 0px #141519;
+    }
+
+    .promo-pkg-card {
+      border: 2px solid #141519;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .promo-pkg-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 4px 5px 0px #141519;
+    }
+    .promo-pkg-card.selected {
+      box-shadow: 5px 6px 0px #141519;
+      outline: 2.5px solid #0F766E;
+    }
+
+    #map {
+      height: 520px !important;
+      width: 100% !important;
+      border-radius: 1.15rem;
+      border: 2px solid #141519;
+      z-index: 1;
+      background: #DCE8F2;
+    }
+
+    .leaflet-popup-content-wrapper {
+      background: #FFFFFF !important;
+      color: #141519 !important;
+      border: 2px solid #141519 !important;
+      box-shadow: 4px 4px 0px #141519 !important;
+      border-radius: 1rem !important;
+    }
+    .leaflet-popup-tip { background: #141519 !important; }
+  </style>
+</head>
+<body data-vibe="cream" class="antialiased selection:bg-coral selection:text-white">
+
+  <!-- TOP RUNNING TICKER (Mode Normal) -->
+  <div id="normal-ticker" class="bg-ink text-limepop border-b-2 border-ink py-2 font-mono text-[11px] font-bold uppercase tracking-wider overflow-hidden">
+    <div class="ticker-track gap-10">
+      <span>✦ TENGOK.LAH — LENGKAP 17 KAPANEWON KABUPATEN SLEMAN & 18 FASILITAS STRATEGIS</span>
+      <span>★ TRANSAKSI LANGSUNG KE PEMILIK / PENJUAL TANAH ASLI • TIM ADMIN WEB (DILLA, KHAIRI, PUTRI, VIRA) KHUSUS ERROR WEB & DAFTAR LAHAN BARU</span>
+      <span>✦ KLIK TOMBOL MODE LANSIA DI KANAN ATAS UNTUK LAYAR SUARA & TOMBOL RAKSASA</span>
+      <span>✦ MLATI • DEPOK • SLEMAN • NGAGLIK • GAMPING • GODEAN • PAKEM • KALASAN • PRAMBANAN • DLL</span>
+      <span>✦ TENGOK.LAH — LENGKAP 17 KAPANEWON KABUPATEN SLEMAN & 18 FASILITAS STRATEGIS</span>
+      <span>★ TRANSAKSI LANGSUNG KE PEMILIK / PENJUAL TANAH ASLI • TIM ADMIN WEB (DILLA, KHAIRI, PUTRI, VIRA) KHUSUS ERROR WEB & DAFTAR LAHAN BARU</span>
+    </div>
+  </div>
+
+  <!-- FLOATING NAVBAR (SATU BARIS LURUS SEJAJAR) -->
+  <header class="sticky top-3 z-50 mx-auto max-w-7xl px-4 mt-3">
+    <nav class="pop-card flex items-center justify-between gap-3 rounded-full px-4 py-2 flex-nowrap">
+      <!-- Kiri: Brand Logo -->
+      <a href="#" class="flex items-center gap-2 shrink-0 group">
+        <div class="animate-wiggle flex h-8 w-8 items-center justify-center rounded-full bg-limepop text-ink border-2 border-ink font-display font-extrabold text-sm">
+          ✦
+        </div>
+        <div class="flex items-center gap-1.5 whitespace-nowrap">
+          <span class="font-display text-lg font-extrabold tracking-tight text-ink">TENGOK<span class="text-coral">.LAH</span></span>
+          <span class="hidden xl:inline-block rounded-full bg-skyvibe/40 border border-ink px-2 py-0.5 font-mono text-[10px] font-bold text-ink">
+            17 Kapanewon Sleman
+          </span>
+        </div>
+      </a>
+
+      <!-- Kanan: Nav Links + VIBE + Mode Lansia + Saved + Reset -->
+      <div class="flex items-center gap-2 lg:gap-2.5 shrink-0">
+        <div id="normal-nav-links" class="hidden lg:flex items-center gap-3 font-display text-xs font-bold text-ink whitespace-nowrap mr-1">
+          <a href="#explore-map" class="hover:text-coral transition">Peta Live</a>
+          <a href="#katalog-lahan" class="hover:text-coral transition">Katalog</a>
+          <a href="#kalkulator-budget" class="hover:text-coral transition">Budget</a>
+          <a href="#promosi-komisi" class="hover:text-coral transition">Promosi</a>
+          <a href="#kontak-admin" class="hover:text-coral transition text-coral">Kontak CS</a>
+        </div>
+
+        <div id="normal-vibe-picker" class="hidden sm:flex items-center gap-1 rounded-full bg-paper border border-ink px-2 py-1 shrink-0" title="Ganti Nuansa Background">
+          <span class="font-mono text-[10px] font-bold text-ink/60">VIBE</span>
+          <button type="button" onclick="setVibe('cream')" class="h-3.5 w-3.5 rounded-full bg-[#FAF7F0] border border-ink hover:scale-125 transition cursor-pointer" title="Warm Cream"></button>
+          <button type="button" onclick="setVibe('lilac')" class="h-3.5 w-3.5 rounded-full bg-[#E5D4FF] border border-ink hover:scale-125 transition cursor-pointer" title="Lilac Dream"></button>
+          <button type="button" onclick="setVibe('mint')" class="h-3.5 w-3.5 rounded-full bg-[#A7F3D0] border border-ink hover:scale-125 transition cursor-pointer" title="Mint Fresh"></button>
+        </div>
+
+        <!-- Saklar Mode Normal <-> Mode Lansia / Simbah -->
+        <button type="button" id="btn-toggle-simbah" onclick="toggleSimbahMode()" class="pop-btn flex items-center gap-1 rounded-full bg-butter px-3 py-1 font-display text-xs font-extrabold text-ink whitespace-nowrap shrink-0 cursor-pointer">
+          <span id="simbah-btn-icon">👵</span>
+          <span id="simbah-btn-label">Mode Lansia</span>
+        </button>
+
+        <div id="normal-right-tools" class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="toggleSavedDrawer()" class="pop-btn flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-display text-xs font-extrabold text-ink whitespace-nowrap cursor-pointer">
+            <i class="ph-fill ph-heart text-coral text-xs"></i>
+            <span>Saved (<span id="saved-count">0</span>)</span>
+          </button>
+
+          <button onclick="resetMapView()" type="button" class="pop-btn flex items-center justify-center h-7 w-7 rounded-full bg-white text-ink shrink-0 cursor-pointer" title="Reset Peta">
+            <i class="ph-bold ph-arrows-clockwise text-xs"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       1. TAMPILAN MODE NORMAL
+       ===================================================================== -->
+  <div id="mode-normal-view">
+    <main class="mx-auto max-w-6xl px-4 pt-8 pb-28 space-y-12">
+
+      <!-- HERO SECTION -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 pop-card rounded-[2rem] p-7 sm:p-9 flex flex-col justify-between relative">
+          <div class="animate-float-slow hidden sm:flex items-center gap-1.5 absolute -top-4 right-6 rounded-full bg-limepop border-2 border-ink px-3.5 py-1 font-mono text-xs font-extrabold text-ink shadow-[3px_3px_0px_#141519]">
+            <span>✨</span> MAU CARI TANAH? TENGOK.LAH!
+          </div>
+
+          <div class="space-y-4">
+            <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-ink">
+              Tengok lah spot tanah dengan <br />
+              <span id="moving-phrase" class="inline-block bg-coral text-white px-3 py-1 rounded-2xl -rotate-1 border-2 border-ink shadow-[4px_4px_0px_#141519] transition-all duration-300">
+                kontak pemilik asli!
+              </span>
+            </h1>
+            <p class="text-sm sm:text-base text-ink/75 max-w-xl leading-relaxed">
+              <strong>TENGOK.LAH</strong> (<em>Teknologi Eksplorasi Navigasi Geospasial & Observasi Kawasan — Lahan Agraria Harmonis</em>) membantu memantau sebaran lahan di seluruh <strong>17 Kapanewon Kabupaten Sleman</strong> dengan jelas dan mudah dipahami.
+            </p>
+
+            <!-- BOX INTERAKTIF AKRONIM T E N G O K • L A H -->
+            <div class="rounded-2xl bg-paper border-2 border-ink p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="selectAcronymLetter('T', this)" onmouseenter="selectAcronymLetter('T', this)" class="acronym-tile active h-8 w-8 rounded-lg font-mono text-sm font-extrabold cursor-pointer">T</button>
+                <button type="button" onclick="selectAcronymLetter('E', this)" onmouseenter="selectAcronymLetter('E', this)" class="acronym-tile h-8 w-8 rounded-lg font-mono text-sm font-extrabold cursor-pointer">E</button>
+                <button type="button" onclick="selectAcronymLetter('N', this)" onmouseenter="selectAcronymLetter('N', this)" class="acronym-tile h-8 w-8 rounded-lg font-mono text-sm font-extrabold cursor-pointer">N</button>
+                <button type="button" onclick="selectAcronymLetter('G', this)" onmouseenter="selectAcronymLetter('G', this)" class="acronym-tile h-8 w-8 rounded-lg font-mono text-sm font-extrabold cursor-pointer">G</button>
+                <button type="button" onclick="selectAcronymLetter('O', this)" onmouseenter="selectAcronymLetter('O', this)" class="acronym-tile h-8 w-8 rounded-lg font-mono text-sm font-extrabold cursor-pointer">O</button>
+                <button type="button" onclick="selectAcronymLetter('K', this)" onmouseenter="selectAcronymLetter('K', this)" class="acronym-tile h-8 w-8 rounded-lg font-mono text-sm font-extrabold cursor-pointer">K</button>
+                <span class="font-display text-lg font-extrabold text-teal-700 px-0.5">•</span>
+                <button type="button" onclick="selectAcronymLetter('L', this)" onmouseenter="selectAcronymLetter('L', this)" class="acronym-tile h-8 w-8 rounded-lg font-mono text-sm font-extrabold cursor-pointer">L</button>
+                <button type="button" onclick="selectAcronymLetter('A', this)" onmouseenter="selectAcronymLetter('A', this)" class="acronym-tile h-8 w-8 rounded-lg font-mono text-sm font-extrabold cursor-pointer">A</button>
+                <button type="button" onclick="selectAcronymLetter('H', this)" onmouseenter="selectAcronymLetter('H', this)" class="acronym-tile h-8 w-8 rounded-lg font-mono text-sm font-extrabold cursor-pointer">H</button>
+              </div>
+              <p id="acronym-meaning-text" class="font-mono text-xs sm:text-[13px] font-bold text-teal-800">
+                T — Teknologi: Pemetaan digital berbasis web geospasial modern.
+              </p>
+            </div>
+          </div>
+
+          <!-- Search & Filter 17 Kapanewon -->
+          <div class="space-y-3 pt-5">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-1">
+                <i class="ph-bold ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-ink/50"></i>
+                <input
+                  id="search-input"
+                  type="text"
+                  oninput="filterCardsAndMap()"
+                  placeholder="Cari kapanewon (Godean, Pakem, Kalasan...), atau nama penjual asli..."
+                  class="w-full rounded-2xl bg-paper border-2 border-ink pl-11 pr-4 py-3 text-sm font-medium text-ink placeholder:text-ink/45 focus:outline-none focus:bg-white transition"
+                />
+              </div>
+              <select id="filter-kecamatan" onchange="filterCardsAndMap()" class="rounded-2xl bg-paper border-2 border-ink px-4 py-3 font-display text-sm font-bold text-ink focus:outline-none cursor-pointer">
+                <option value="all">Semua 17 Kapanewon</option>
+                <option value="Mlati">1. Mlati</option>
+                <option value="Depok">2. Depok</option>
+                <option value="Sleman">3. Sleman</option>
+                <option value="Ngaglik">4. Ngaglik</option>
+                <option value="Gamping">5. Gamping</option>
+                <option value="Godean">6. Godean</option>
+                <option value="Moyudan">7. Moyudan</option>
+                <option value="Minggir">8. Minggir</option>
+                <option value="Seyegan">9. Seyegan</option>
+                <option value="Tempel">10. Tempel</option>
+                <option value="Turi">11. Turi</option>
+                <option value="Pakem">12. Pakem</option>
+                <option value="Cangkringan">13. Cangkringan</option>
+                <option value="Ngemplak">14. Ngemplak</option>
+                <option value="Kalasan">15. Kalasan</option>
+                <option value="Prambanan">16. Prambanan</option>
+                <option value="Berbah">17. Berbah</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <button type="button" onclick="quickFilterArea('all', this)" class="chip-tab active rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer">✦ Semua (17)</button>
+              <button type="button" onclick="quickFilterArea('Mlati', this)" class="chip-tab rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer">Mlati</button>
+              <button type="button" onclick="quickFilterArea('Depok', this)" class="chip-tab rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer">Depok</button>
+              <button type="button" onclick="quickFilterArea('Ngaglik', this)" class="chip-tab rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer">Ngaglik</button>
+              <button type="button" onclick="quickFilterArea('Gamping', this)" class="chip-tab rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer">Gamping</button>
+              <button type="button" onclick="quickFilterArea('Godean', this)" class="chip-tab rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer">Godean</button>
+              <button type="button" onclick="quickFilterArea('Pakem', this)" class="chip-tab rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer">Pakem</button>
+              <button type="button" onclick="quickFilterArea('Kalasan', this)" class="chip-tab rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer">Kalasan</button>
+              <button type="button" onclick="quickFilterArea('Prambanan', this)" class="chip-tab rounded-full px-3 py-1 font-mono text-[11px] font-bold cursor-pointer">Prambanan</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Bento Stats -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+          <div class="pop-card rounded-[1.75rem] p-4 flex flex-col justify-between">
+            <div class="h-36 rounded-xl overflow-hidden border-2 border-ink relative bg-ink/10">
+              <img id="hero-img-1" src="assets/1.Mlati.jpg" alt="Bidang Tanah Mlati" class="h-full w-full object-cover" />
+              <span class="absolute bottom-2 left-2 rounded-full bg-ink px-2.5 py-0.5 font-mono text-[10px] font-bold text-limepop">FULL SLEMAN</span>
+            </div>
+            <div class="pt-3">
+              <span class="font-mono text-[11px] uppercase font-bold text-ink/50">Total Bidang Tanah</span>
+              <p id="stat-total-lahan" class="font-display text-3xl font-extrabold text-ink">17 Spots</p>
+            </div>
+          </div>
+
+          <div class="pop-card rounded-[1.75rem] p-4 flex flex-col justify-between bg-skyvibe/25">
+            <div class="pt-1 pb-3">
+              <span class="font-mono text-[11px] uppercase font-bold text-ink/60">Fasilitas Umum</span>
+              <p id="stat-total-fasilitas" class="font-display text-3xl font-extrabold text-ink">18 POI</p>
+            </div>
+            <div class="h-36 rounded-xl overflow-hidden border-2 border-ink relative bg-ink/10">
+              <img id="hero-img-2" src="assets/2.Depok.jpg" alt="Bidang Tanah Depok" class="h-full w-full object-cover" />
+              <span class="absolute bottom-2 left-2 rounded-full bg-ink px-2.5 py-0.5 font-mono text-[10px] font-bold text-limepop">RS • KAMPUS • MALL</span>
+            </div>
+          </div>
+
+          <a href="#promosi-komisi" class="col-span-2 pop-card pop-card-hover rounded-[1.75rem] p-5 flex items-center justify-between bg-limepop">
+            <div>
+              <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/70">Pasang Lahan & Hitung Potensi Komisi</span>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold text-ink mt-0.5">Paket Promosi & Pengajuan ke CS Dilla</h3>
+            </div>
+            <div class="animate-wiggle h-11 w-11 rounded-full bg-ink text-limepop flex items-center justify-center text-xl">
+              <i class="ph-bold ph-megaphone"></i>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE MAP + SPOT & REAL OWNER INSPECTOR -->
+      <section id="explore-map" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-coral">✦ Peta Interaktif 17 Kapanewon & Kontak Pemilik Tanah Asli</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-ink mt-0.5">Peta Lokasi, Fasilitas Sekitar & Penjual Tanah Asli</h2>
+          </div>
+
+          <div id="map-layer-controls" class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="switchBasemap('satellite', this)" class="chip-tab active rounded-full px-3.5 py-1.5 font-mono text-xs font-bold cursor-pointer">🛰️ Satelit</button>
+            <button type="button" onclick="switchBasemap('esriStreet', this)" class="chip-tab rounded-full px-3.5 py-1.5 font-mono text-xs font-bold cursor-pointer">🗺️ Peta Jalan</button>
+            <button type="button" onclick="switchBasemap('topo', this)" class="chip-tab rounded-full px-3.5 py-1.5 font-mono text-xs font-bold cursor-pointer">⛰️ Topografi</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Map Box -->
+          <div class="lg:col-span-7 pop-card rounded-[2rem] p-3 flex flex-col justify-between">
+            <div id="map"></div>
+            <div class="mt-2.5 px-1 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-ink/65">
+              <span>Klik pin <b class="text-ink">📍 Kapanewon</b> untuk melihat kontak pemilik/penjual tanah asli & jarak fasilitas umum.</span>
+              <span id="map-status-badge" class="rounded-full bg-limepop/70 border border-ink px-2.5 py-0.5 font-bold text-ink">● Satelit Aktif</span>
+            </div>
+          </div>
+
+          <!-- Inspector & Kontak Pemilik Tanah Asli Sidebar -->
+          <aside id="analisis-radius" class="lg:col-span-5 pop-card rounded-[2rem] p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-ink text-limepop px-3 py-1 font-mono text-[11px] font-bold uppercase">Detail Lahan & Pemilik Asli</span>
+                <button type="button" id="btn-save-active" onclick="toggleSaveActiveLand()" class="inline-flex items-center gap-1 rounded-full border border-ink bg-white px-2.5 py-1 font-mono text-xs font-bold hover:bg-butter transition cursor-pointer">
+                  <i id="icon-save-active" class="ph-bold ph-heart"></i>
+                  <span id="text-save-active">Simpan</span>
+                </button>
+              </div>
+
+              <div class="h-36 overflow-hidden rounded-2xl border-2 border-ink relative bg-ink/10">
+                <img id="preview-foto" src="assets/1.Mlati.jpg" alt="Preview Lahan" class="h-full w-full object-cover" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+                <div class="absolute bottom-3 left-3 right-3">
+                  <h3 id="preview-judul" class="font-display text-lg font-extrabold text-white">Tanah Pekarangan Strategis Mlati</h3>
+                  <p id="preview-lokasi" class="text-[11px] text-white/90">Jl. Kutu Tegal, Sinduadi, Kapanewon Mlati, Sleman</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div class="rounded-xl bg-paper border border-ink p-2.5">
+                  <span class="text-ink/60 block text-[10px] font-mono uppercase font-bold">Luas</span>
+                  <span id="preview-luas" class="font-display text-sm font-extrabold text-ink mt-0.5 block">493 m²</span>
+                </div>
+                <div class="rounded-xl bg-paper border border-ink p-2.5">
+                  <span class="text-ink/60 block text-[10px] font-mono uppercase font-bold">Legalitas</span>
+                  <span id="preview-status" class="font-display text-sm font-extrabold text-ink mt-0.5 block">SHM</span>
+                </div>
+                <div class="rounded-xl bg-limepop/80 border border-ink p-2.5">
+                  <span class="text-ink/70 block text-[10px] font-mono uppercase font-bold">Harga / m²</span>
+                  <span id="preview-harga" class="font-display text-sm font-extrabold text-ink mt-0.5 block">Rp 5,0 Jt</span>
+                </div>
+              </div>
+
+              <!-- KARTU KONTAK PEMILIK / PENJUAL TANAH ASLI -->
+              <div class="rounded-2xl bg-skyvibe/20 border-2 border-ink p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[10px] font-extrabold uppercase bg-ink text-white px-2 py-0.5 rounded">Kontak Pemilik / Penjual Asli</span>
+                  <span id="seller-source" class="font-mono text-[10px] font-bold text-ink/75 truncate">ERA iREA Yogyakarta</span>
+                </div>
+                <div>
+                  <p id="seller-name" class="font-display text-base font-extrabold text-ink">Eka Lestari — ERA iREA Yogyakarta</p>
+                  <p id="seller-address" class="text-xs text-ink/80">Jl. Kutu Tegal, Sinduadi, Kapanewon Mlati, Sleman</p>
+                  <p id="seller-phone-display" class="font-mono text-xs font-extrabold text-ink mt-1">Telp / WA: +62 818-277-896</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <a id="btn-call-seller" href="tel:+62818277896" class="pop-btn rounded-xl bg-white py-2 px-3 text-center font-display text-xs font-extrabold text-ink flex items-center justify-center gap-1.5">
+                    <i class="ph-bold ph-phone text-coral"></i> Telepon Pemilik
+                  </a>
+                  <a id="btn-wa-seller" href="#" target="_blank" rel="noopener" class="pop-btn rounded-xl bg-limepop py-2 px-3 text-center font-display text-xs font-extrabold text-ink flex items-center justify-center gap-1.5">
+                    <i class="ph-bold ph-whatsapp-logo"></i> Chat Pemilik
+                  </a>
+                </div>
+              </div>
+
+              <!-- FASILITAS TERDEKAT LENGKAP -->
+              <div class="rounded-2xl bg-paper border border-ink p-3 space-y-1.5">
+                <div class="flex items-center justify-between font-mono text-xs font-bold">
+                  <span>Radar Fasilitas Umum</span>
+                  <span id="radius-value-label" class="rounded bg-ink text-limepop px-2 py-0.5">5.0 km</span>
+                </div>
+                <input id="radius-range" type="range" min="1" max="15" step="0.5" value="5.0" class="w-full accent-coral cursor-pointer" />
+                <ul id="nearby-facilities-list" class="space-y-1 text-xs text-ink/85 pt-1 max-h-28 overflow-y-auto">
+                  <li>Memuat fasilitas...</li>
+                </ul>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <a id="btn-gmaps" href="https://maps.google.com" target="_blank" rel="noopener" class="pop-btn rounded-xl bg-white py-2 px-3 text-center font-display text-xs font-extrabold text-ink flex items-center justify-center gap-1.5">
+                  <i class="ph-bold ph-navigation-arrow text-coral"></i> Rute Maps
+                </a>
+                <a id="btn-listing-portal" href="https://www.list.id/property/tanah-sinduadi-mlati-sleman/" target="_blank" rel="noopener" class="pop-btn rounded-xl bg-butter py-2 px-3 text-center font-display text-xs font-extrabold text-ink flex items-center justify-center gap-1.5">
+                  <i class="ph-bold ph-arrow-square-out"></i> Sumber Iklan Asli
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- DIREKTORI LENGKAP 18 FASILITAS STRATEGIS SLEMAN -->
+      <section id="direktori-fasilitas" class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-coral">✦ Keterangan Fasilitas Lengkap</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-ink mt-0.5">Fasilitas Umum & Infrastruktur Sekitar Lahan</h2>
+          </div>
+          <p class="text-xs font-medium text-ink/70">Klik kartu fasilitas untuk menyorot lokasinya di peta.</p>
+        </div>
+
+        <div id="facilities-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- KATALOG SPOT 17 KAPANEWON SLEMAN -->
+      <section id="katalog-lahan" class="space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-coral">✦ Direktori Lengkap 17 Kapanewon Sleman</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-ink mt-0.5">Daftar Tanah Dijual & Kontak Pemilik Asli</h2>
+          </div>
+          <p class="text-xs font-medium text-ink/70">Menampilkan <b id="filtered-count-label">17</b> bidang tanah di Kabupaten Sleman.</p>
+        </div>
+
+        <div id="land-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </section>
+
+      <!-- SIMULASI BUDGET + BANDINGKAN 2 LOKASI -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div id="kalkulator-budget" class="lg:col-span-5 pop-card rounded-[2rem] p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="rounded-full bg-butter border border-ink px-3 py-1 font-mono text-[11px] font-bold">SIMULASI BUDGET</span>
+            <i class="ph-bold ph-calculator text-xl text-ink"></i>
+          </div>
+          <div>
+            <h3 class="font-display text-2xl font-extrabold text-ink">Hitung Estimasi Biaya</h3>
+            <p class="text-xs text-ink/70 mt-1">Atur luas bidang, tujuan pemanfaatan & skema bayar.</p>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="font-mono text-[11px] font-bold uppercase text-ink/70 block mb-1">PILIH KAPANEWON / KAVLING</label>
+              <select id="calc-land-select" onchange="onCalcLandChange()" class="w-full rounded-xl bg-paper border-2 border-ink px-3 py-2.5 text-sm font-bold text-ink cursor-pointer"></select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="font-mono text-[11px] font-bold uppercase text-ink/70 block mb-1">LUAS SIMULASI (M²)</label>
+                <input
+                  id="calc-area-input"
+                  type="number"
+                  min="1"
+                  step="10"
+                  value="493"
+                  oninput="calculateLandBudget()"
+                  class="w-full rounded-xl bg-paper border-2 border-ink px-3 py-2.5 font-mono text-sm font-bold text-ink focus:outline-none focus:bg-white"
+                />
+              </div>
+              <div>
+                <label class="font-mono text-[11px] font-bold uppercase text-ink/70 block mb-1">SKEMA BAYAR</label>
+                <select id="calc-payment-scheme" onchange="calculateLandBudget()" class="w-full rounded-xl bg-paper border-2 border-ink px-3 py-2.5 text-xs sm:text-sm font-bold text-ink cursor-pointer">
+                  <option value="cash">Cash (Diskon 3%)</option>
+                  <option value="termin">Termin 12x (0% Bunga)</option>
+                  <option value="kpt">KPT Bank (DP 20%)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="font-mono text-[11px] font-bold uppercase text-ink/70 block mb-1">RENCANA PEMANFAATAN</label>
+              <select id="calc-purpose-select" onchange="calculateLandBudget()" class="w-full rounded-xl bg-paper border-2 border-ink px-3 py-2.5 text-sm font-bold text-ink cursor-pointer">
+                <option value="kost">Kost / Sewa Hunian</option>
+                <option value="hunian">Hunian Pribadi / Keluarga</option>
+                <option value="komersial">Komersial / Ruko / Usaha</option>
+                <option value="investasi">Investasi / Tabungan Lahan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-limepop border-2 border-ink p-4 space-y-1.5">
+            <div class="flex justify-between text-xs font-medium">
+              <span>Harga Dasar Lahan:</span>
+              <span id="calc-base-price" class="font-mono font-bold">Rp 0</span>
+            </div>
+            <div class="flex justify-between text-xs font-medium">
+              <span>Est. Pajak & Notaris (5%):</span>
+              <span id="calc-tax-price" class="font-mono font-bold">Rp 0</span>
+            </div>
+            <div class="pt-2 border-t border-ink/20 flex justify-between items-center">
+              <span class="font-display font-extrabold text-sm">Total Estimasi:</span>
+              <span id="calc-total-price" class="font-display text-xl font-extrabold text-ink">Rp 0</span>
+            </div>
+            <p id="calc-note" class="font-mono text-[11px] text-ink/80 pt-1 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div id="compare-section" class="lg:col-span-7 pop-card rounded-[2rem] p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="rounded-full bg-lilac border border-ink px-3 py-1 font-mono text-[11px] font-bold">BANDINGKAN KAWASAN</span>
+            <i class="ph-bold ph-scales text-xl text-ink"></i>
+          </div>
+          <div>
+            <h3 class="font-display text-2xl font-extrabold text-ink">Bandingkan 2 Lokasi Lahan</h3>
+            <p class="text-xs text-ink/70 mt-1">Bandingkan langsung luas, harga per meter, penjual, dan jarak ke UGM.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <select id="compare-a" onchange="renderComparison()" class="rounded-xl bg-paper border-2 border-ink px-3 py-2 text-xs sm:text-sm font-bold text-ink"></select>
+            <select id="compare-b" onchange="renderComparison()" class="rounded-xl bg-paper border-2 border-ink px-3 py-2 text-xs sm:text-sm font-bold text-ink"></select>
+          </div>
+
+          <div id="compare-table" class="grid grid-cols-2 gap-3 pt-1"></div>
+        </div>
+      </section>
+
+      <!-- BIAYA PROMOSI LAHAN & POTENSI KOMISI / HASIL -->
+      <section id="promosi-komisi" class="pop-card rounded-[2rem] p-6 sm:p-8 space-y-6">
+        <div class="space-y-1.5">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-coral">✦ Layanan Penayangan & Kemitraan Pemilik Tanah</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-ink">
+            Biaya Promosi Lahan & Potensi Komisi / Hasil
+          </h2>
+          <p class="text-xs sm:text-sm text-ink/75 max-w-3xl leading-relaxed">
+            Punya tanah di Sleman yang ingin dipromosikan di <strong>TENGOK.LAH</strong>? Pilih paket promosi, hitung estimasi biaya pasang dan potensi komisi/hasil saat terjual, lalu kirim pengajuannya ke <strong>CS Dilla (082382437189)</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div id="pkg-card-1" onclick="selectPromoPackage(1)" class="promo-pkg-card rounded-2xl bg-white p-5 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full border border-ink bg-white px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase text-ink">PAKET 1</span>
+              <span class="font-mono text-xs sm:text-sm font-extrabold text-teal-800">Rp 0 / 14 Hari</span>
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-extrabold text-ink">Listing Dasar</h3>
+              <p class="text-xs text-ink/75 mt-1 leading-relaxed">
+                Tampil di katalog kapanewon & terhubung ke tim pemasaran. Komisi sukses 1,5% saat laku.
+              </p>
+            </div>
+          </div>
+
+          <div id="pkg-card-2" onclick="selectPromoPackage(2)" class="promo-pkg-card selected rounded-2xl bg-[#FAF6EC] p-5 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-ink px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase text-limepop">PALING POPULER</span>
+              <span class="font-mono text-xs sm:text-sm font-extrabold text-ink">Rp 150.000 / 30 Hari</span>
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-extrabold text-ink">Pin Peta & Radar</h3>
+              <p class="text-xs text-ink/75 mt-1 leading-relaxed">
+                Muncul sebagai pin peta interaktif, masuk radar fasilitas, dan potensi bonus/komisi promosi 2,5%.
+              </p>
+            </div>
+          </div>
+
+          <div id="pkg-card-3" onclick="selectPromoPackage(3)" class="promo-pkg-card rounded-2xl bg-[#ECFCCB] p-5 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-[#15803D] px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase text-white">PRIORITAS</span>
+              <span class="font-mono text-xs sm:text-sm font-extrabold text-ink">Rp 350.000 / 60 Hari</span>
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-extrabold text-ink">Highlight Utama & Bantu Jual</h3>
+              <p class="text-xs text-ink/75 mt-1 leading-relaxed">
+                Posisi unggulan katalog, dibantu promosi & pencocokan pembeli, potensi komisi/hasil 3,5%.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-1">
+          <div class="lg:col-span-6 rounded-2xl border-2 border-ink bg-white p-5 space-y-4">
+            <h3 class="font-display text-lg font-extrabold text-ink">
+              Simulasi Biaya Pasang & Potensi Hasil Saat Terjual
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-mono text-[10px] font-bold uppercase text-ink/70 block mb-1">PERKIRAAN HARGA TANAH (RP)</label>
+                <input
+                  id="promo-land-price"
+                  type="number"
+                  value="900000000"
+                  step="50000000"
+                  oninput="calculatePromoSimulation()"
+                  class="w-full rounded-xl bg-paper border-2 border-ink px-3.5 py-2.5 font-mono text-sm font-bold text-ink focus:outline-none focus:bg-white"
+                />
+              </div>
+              <div>
+                <label class="font-mono text-[10px] font-bold uppercase text-ink/70 block mb-1">TARIF KOMISI / HASIL (%)</label>
+                <select
+                  id="promo-package-select"
+                  onchange="onPromoSelectChange()"
+                  class="w-full rounded-xl bg-paper border-2 border-ink px-3 py-2.5 text-xs sm:text-sm font-bold text-ink cursor-pointer focus:outline-none"
+                >
+                  <option value="1">1,5% (Listing Dasar)</option>
+                  <option value="2" selected>2,5% (Pin Peta & Radar)</option>
+                  <option value="3">3,5% (Highlight Utama & Bantu Jual)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-ink/30 bg-paper p-4 space-y-2 text-xs">
+              <div class="flex justify-between items-center">
+                <span class="text-ink/80">Biaya Pasang / Promosi Awal:</span>
+                <span id="promo-fee-display" class="font-mono font-bold text-ink">Rp 150.000</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-ink/80">Estimasi Komisi / Hasil Saat Laku:</span>
+                <span id="promo-commission-display" class="font-mono font-bold text-teal-700">Rp 22.500.000</span>
+              </div>
+              <div class="pt-2 border-t border-ink/15 flex justify-between items-center">
+                <span class="font-bold text-ink">Est. Selisih Bersih (Komisi - Biaya):</span>
+                <span id="promo-net-display" class="font-mono text-sm font-extrabold text-ink">Rp 22.350.000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 rounded-2xl border-2 border-ink bg-[#FAF6EC] p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-4">
+              <h3 class="font-display text-lg font-extrabold text-ink">
+                Ajukan Pasang Lahan ke Admin Dilla
+              </h3>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <input
+                    id="promo-owner-name"
+                    type="text"
+                    placeholder="Nama Pemilik / Agen"
+                    class="w-full rounded-xl bg-white border-2 border-ink px-3.5 py-2.5 text-xs sm:text-sm font-medium text-ink placeholder:text-ink/45 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <input
+                    id="promo-land-spec"
+                    type="text"
+                    placeholder="Kapanewon & Luas (mis. Mlati, 450 m²)"
+                    class="w-full rounded-xl bg-white border-2 border-ink px-3.5 py-2.5 text-xs sm:text-sm font-medium text-ink placeholder:text-ink/45 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="button"
+                onclick="submitPromoToDilla()"
+                class="pop-btn rounded-xl bg-limepop px-4 py-2.5 font-display text-xs sm:text-sm font-extrabold text-ink inline-flex items-center gap-2 cursor-pointer"
+              >
+                <i class="ph-bold ph-whatsapp-logo text-base"></i>
+                <span>Kirim Pengajuan ke CS Dilla</span>
+              </button>
+              <span id="promo-selected-label" class="font-mono text-xs font-bold text-ink/75">
+                Paket: Pin Peta & Radar
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TIM ADMIN SERVICE WEBSITE TENGOK.LAH -->
+      <section id="kontak-admin" class="pop-card rounded-[2rem] p-6 sm:p-8 bg-ink text-white space-y-6">
+        <div class="space-y-2 max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-coral text-white px-3 py-1 font-mono text-xs font-bold uppercase">
+              <i class="ph-bold ph-wrench"></i> Layanan Teknis Website
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-limepop text-ink px-3 py-1 font-mono text-xs font-bold uppercase">
+              <i class="ph-bold ph-plus-circle"></i> Pendaftaran Lahan Pemilik Baru
+            </span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-limepop">
+            Kontak Admin Service Web & Pembuat TENGOK.LAH
+          </h2>
+          <p class="text-sm text-white/85 leading-relaxed">
+            Kontak tim di bawah ini <strong>khusus melayani urusan website</strong>: (1) apabila terjadi <strong>error / kendala teknis pada web</strong>, atau (2) apabila Anda adalah <strong>pemilik tanah yang ingin mendaftarkan lahannya</strong> agar ditampilkan di website <strong>TENGOK.LAH</strong>. Untuk transaksi pembelian tanah yang sudah tayang, silakan hubungi langsung kontak pemilik asli yang tertera pada kartu lahan.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-white/10 border border-white/20 p-4 flex flex-col justify-between space-y-3">
+            <div>
+              <span class="inline-block rounded-full bg-limepop text-ink px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase">Admin CS Web Utama</span>
+              <h3 class="font-display text-lg font-extrabold text-white mt-2">Dilla</h3>
+              <p class="text-xs text-white/75">Bantuan Error Web & Input Lahan Pemilik Baru</p>
+              <p class="font-mono text-xs font-bold text-limepop mt-1.5">0823-8243-7189</p>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <a href="https://wa.me/6282382437189?text=Halo%20Dilla%20(Admin%20Web%20TENGOK.LAH),%20saya%20ingin%20melaporkan%20error%20/%20kendala%20pada%20website%20TENGOK.LAH:" target="_blank" rel="noopener" class="block rounded-xl bg-coral py-2 px-2 text-center font-display text-xs font-extrabold text-white">Lapor Error Web</a>
+              <a href="https://wa.me/6282382437189?text=Halo%20Dilla%20(Admin%20Web%20TENGOK.LAH),%20saya%20pemilik%20tanah%20dan%20ingin%20memasukkan%20lahan%20saya%20ke%20website%20TENGOK.LAH:" target="_blank" rel="noopener" class="block rounded-xl bg-limepop py-2 px-2 text-center font-display text-xs font-extrabold text-ink">Titip / Daftar Lahan</a>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 border border-white/20 p-4 flex flex-col justify-between space-y-3">
+            <div>
+              <span class="inline-block rounded-full bg-skyvibe text-ink px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase">Tim Teknis Peta Web</span>
+              <h3 class="font-display text-lg font-extrabold text-white mt-2">Khairi</h3>
+              <p class="text-xs text-white/75">Perbaikan Bug Peta & Input Koordinat Lahan Baru</p>
+              <p class="font-mono text-xs font-bold text-limepop mt-1.5">0882-6387-5526</p>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <a href="https://wa.me/6288263875526?text=Halo%20Khairi%20(Tim%20Web%20TENGOK.LAH),%20saya%20ingin%20melaporkan%20error%20peta%20/%20koordinat%20di%20website:" target="_blank" rel="noopener" class="block rounded-xl bg-coral py-2 px-2 text-center font-display text-xs font-extrabold text-white">Lapor Error Web</a>
+              <a href="https://wa.me/6288263875526?text=Halo%20Khairi%20(Tim%20Web%20TENGOK.LAH),%20saya%20pemilik%20tanah%20dan%20ingin%20memasukkan%20lahan%20saya%20ke%20website:" target="_blank" rel="noopener" class="block rounded-xl bg-limepop py-2 px-2 text-center font-display text-xs font-extrabold text-ink">Titip / Daftar Lahan</a>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 border border-white/20 p-4 flex flex-col justify-between space-y-3">
+            <div>
+              <span class="inline-block rounded-full bg-butter text-ink px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase">Tim Data & Listing Web</span>
+              <h3 class="font-display text-lg font-extrabold text-white mt-2">Putri</h3>
+              <p class="text-xs text-white/75">Verifikasi Pendaftaran Lahan & Koreksi Data Web</p>
+              <p class="font-mono text-xs font-bold text-limepop mt-1.5">0822-7351-5891</p>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <a href="https://wa.me/6282273515891?text=Halo%20Putri%20(Tim%20Web%20TENGOK.LAH),%20saya%20ingin%20melaporkan%20kesalahan%20tampilan%20data%20di%20website:" target="_blank" rel="noopener" class="block rounded-xl bg-coral py-2 px-2 text-center font-display text-xs font-extrabold text-white">Lapor Error Web</a>
+              <a href="https://wa.me/6282273515891?text=Halo%20Putri%20(Tim%20Web%20TENGOK.LAH),%20saya%20pemilik%20tanah%20dan%20ingin%20memasukkan%20lahan%20saya%20ke%20website:" target="_blank" rel="noopener" class="block rounded-xl bg-limepop py-2 px-2 text-center font-display text-xs font-extrabold text-ink">Titip / Daftar Lahan</a>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 border border-white/20 p-4 flex flex-col justify-between space-y-3">
+            <div>
+              <span class="inline-block rounded-full bg-lilac text-ink px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase">Tim Pengelola Web</span>
+              <h3 class="font-display text-lg font-extrabold text-white mt-2">Vira</h3>
+              <p class="text-xs text-white/75">Layanan Kendala Situs & Penayangan Lahan Baru</p>
+              <p class="font-mono text-xs font-bold text-limepop mt-1.5">0813-6355-2426</p>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <a href="https://wa.me/6281363552426?text=Halo%20Vira%20(Tim%20Web%20TENGOK.LAH),%20saya%20ingin%20melaporkan%20error%20/%20kendala%20pada%20website:" target="_blank" rel="noopener" class="block rounded-xl bg-coral py-2 px-2 text-center font-display text-xs font-extrabold text-white">Lapor Error Web</a>
+              <a href="https://wa.me/6281363552426?text=Halo%20Vira%20(Tim%20Web%20TENGOK.LAH),%20saya%20pemilik%20tanah%20dan%20ingin%20memasukkan%20lahan%20saya%20ke%20website:" target="_blank" rel="noopener" class="block rounded-xl bg-limepop py-2 px-2 text-center font-display text-xs font-extrabold text-ink">Titip / Daftar Lahan</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FLOATING DOCK -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40">
+      <div class="pop-card flex items-center gap-1.5 rounded-full px-3 py-2 font-display text-xs font-extrabold">
+        <button type="button" onclick="toggleSimbahMode()" class="rounded-full bg-butter px-3 py-1 hover:bg-paper transition cursor-pointer">Suara</button>
+        <a href="#explore-map" class="rounded-full bg-ink text-limepop px-4 py-1.5 transition">Peta ✦</a>
+        <a href="#promosi-komisi" class="rounded-full px-3 py-1 hover:bg-paper transition">CS Dilla</a>
+        <a href="#kalkulator-budget" class="rounded-full px-3 py-1 hover:bg-paper transition">Budget</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. TAMPILAN KHUSUS MODE SIMBAH / LANSIA
+       ===================================================================== -->
+  <div id="mode-simbah-view" class="hidden">
+    <div class="bg-[#064E3B] text-white border-b-4 border-black py-4 px-4 text-center">
+      <p class="text-xl sm:text-2xl font-extrabold">👵👴 LAYAR KHUSUS SIMBAH / ORANG TUA</p>
+      <p class="text-base sm:text-lg mt-1">Tidak perlu membaca tulisan kecil — Tekan tombol berwarna untuk mendengarkan suara atau langsung menelepon pemilik tanah asli</p>
+    </div>
+
+    <main class="mx-auto max-w-4xl px-4 py-8 pb-24 space-y-8">
+      <section class="rounded-3xl border-4 border-black bg-[#FEF08A] p-6 sm:p-8 shadow-[0_8px_0_#000000] space-y-5">
+        <div class="text-center space-y-2">
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-black leading-tight">
+            Cari Tanah di Sleman Pakai Suara
+          </h1>
+          <p class="text-lg sm:text-xl font-semibold text-black">
+            Tekan tombol biru besar di bawah, lalu sebutkan nama kecamatannya (contoh: <strong>"Mlati"</strong>, <strong>"Depok"</strong>, <strong>"Godean"</strong>, <strong>"Pakem"</strong>, atau <strong>"Kalasan"</strong>).
+          </p>
+        </div>
+
+        <button type="button" onclick="startSimbahVoiceSearch()" class="w-full rounded-2xl border-4 border-black bg-[#1D4ED8] hover:bg-[#1E40AF] active:translate-y-1 text-white py-6 px-6 flex flex-col sm:flex-row items-center justify-center gap-4 shadow-[0_6px_0_#000000] cursor-pointer">
+          <span class="text-5xl">🎙️</span>
+          <div class="text-center sm:text-left">
+            <span class="block text-2xl sm:text-3xl font-extrabold">TEKAN UNTUK BICARA</span>
+            <span class="block text-base sm:text-lg font-medium text-blue-100">Sebutkan nama kecamatan di Sleman</span>
+          </div>
+        </button>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button type="button" onclick="speakSimbahWelcome()" class="w-full rounded-2xl border-4 border-black bg-white py-4 px-5 text-xl font-extrabold text-black flex items-center justify-center gap-3 shadow-[0_5px_0_#000000] cursor-pointer">
+            <span class="text-3xl">🔊</span>
+            <span>Dengarkan Petunjuk</span>
+          </button>
+          <button type="button" onclick="resetSimbahFilter()" class="w-full rounded-2xl border-4 border-black bg-[#C8F74A] py-4 px-5 text-xl font-extrabold text-black flex items-center justify-center gap-3 shadow-[0_5px_0_#000000] cursor-pointer">
+            <span class="text-3xl">📋</span>
+            <span>Semua 17 Kecamatan</span>
+          </button>
+        </div>
+
+        <div id="simbah-voice-box" class="rounded-2xl border-4 border-black bg-white p-4 text-center">
+          <p id="simbah-voice-status" class="text-xl sm:text-2xl font-extrabold text-black">
+            Siap mendengarkan suara Bapak / Ibu...
+          </p>
+        </div>
+      </section>
+
+      <section class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-4 border-black pb-4">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-black">
+            Daftar Tanah Dijual (17 Kecamatan Sleman)
+          </h2>
+          <button type="button" onclick="speakAllSimbahListings()" class="rounded-2xl border-4 border-black bg-[#FFE066] px-5 py-3 text-lg font-extrabold text-black flex items-center justify-center gap-2 shadow-[0_4px_0_#000000] cursor-pointer">
+            <span class="text-2xl">🗣️</span>
+            <span>Bacakan Daftar Kecamatan</span>
+          </button>
+        </div>
+
+        <div id="simbah-cards-container" class="space-y-8"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL SAVED (Mode Normal) -->
+  <div id="saved-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="pop-card w-full max-w-md rounded-[2rem] p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-extrabold text-ink flex items-center gap-2">
+          <i class="ph-fill ph-heart text-coral"></i> Spot Tersimpan
+        </h3>
+        <button type="button" onclick="toggleSavedDrawer()" class="h-8 w-8 rounded-full border border-ink flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="saved-list-container" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    const ACRONYM_DATA = {
+      T: 'T — Teknologi: Pemetaan digital berbasis web geospasial modern.',
+      E: 'E — Eksplorasi: Penjelajahan titik bidang tanah dan fasilitas umum interaktif.',
+      N: 'N — Navigasi: Penunjuk koordinat, radius jarak, dan rute lokasi akurat.',
+      G: 'G — Geospasial: Integrasi citra satelit dan informasi keruangan Kabupaten Sleman.',
+      O: 'O — Observasi: Pemantauan potensi wilayah, legalitas sertifikat, dan harga pasar.',
+      K: 'K — Kawasan: Cakupan lengkap 17 Kapanewon dan pusat aktivitas strategis Sleman.',
+      L: 'L — Lahan: Direktori khusus bidang tanah dan pekarangan siap bangun.',
+      A: 'A — Agraria: Keterbukaan informasi pertanahan langsung dari pemilik/penjual asli.',
+      H: 'H — Harmonis: Keselarasan tata ruang antara lahan produktif, hunian, dan akses publik.'
+    };
+
+    function selectAcronymLetter(letter, el) {
+      document.querySelectorAll('.acronym-tile').forEach(btn => btn.classList.remove('active'));
+      if (el) el.classList.add('active');
+      const desc = ACRONYM_DATA[letter] || ACRONYM_DATA.T;
+      document.getElementById('acronym-meaning-text').textContent = desc;
+    }
+
+    const PROMO_PACKAGES = {
+      1: { name: 'Listing Dasar', fee: 0, rate: 0.015 },
+      2: { name: 'Pin Peta & Radar', fee: 150000, rate: 0.025 },
+      3: { name: 'Highlight Utama & Bantu Jual', fee: 350000, rate: 0.035 }
+    };
+    let activePromoPkgId = 2;
+
+    function selectPromoPackage(pkgId) {
+      activePromoPkgId = Number(pkgId);
+      [1, 2, 3].forEach(id => {
+        const card = document.getElementById(`pkg-card-${id}`);
+        if (card) card.classList.toggle('selected', id === activePromoPkgId);
+      });
+      document.getElementById('promo-package-select').value = String(activePromoPkgId);
+      document.getElementById('promo-selected-label').textContent = `Paket: ${PROMO_PACKAGES[activePromoPkgId].name}`;
+      calculatePromoSimulation();
+    }
+
+    function onPromoSelectChange() {
+      const val = Number(document.getElementById('promo-package-select').value);
+      selectPromoPackage(val);
+    }
+
+    function calculatePromoSimulation() {
+      const pkg = PROMO_PACKAGES[activePromoPkgId] || PROMO_PACKAGES[2];
+      const landPrice = Math.max(0, Number(document.getElementById('promo-land-price').value) || 0);
+      const commission = landPrice * pkg.rate;
+      const net = commission - pkg.fee;
+
+      document.getElementById('promo-fee-display').textContent = formatRupiah(pkg.fee);
+      document.getElementById('promo-commission-display').textContent = formatRupiah(commission);
+      document.getElementById('promo-net-display').textContent = formatRupiah(net);
+    }
+
+    function submitPromoToDilla() {
+      const pkg = PROMO_PACKAGES[activePromoPkgId] || PROMO_PACKAGES[2];
+      const ownerName = (document.getElementById('promo-owner-name').value || '').trim() || 'Pemilik / Agen Lahan';
+      const landSpec = (document.getElementById('promo-land-spec').value || '').trim() || 'Kabupaten Sleman';
+      const landPrice = Math.max(0, Number(document.getElementById('promo-land-price').value) || 0);
+      const commission = landPrice * pkg.rate;
+
+      const message = encodeURIComponent(
+        `Halo CS Dilla (Admin Web TENGOK.LAH), saya ingin mengajukan pemasangan iklan lahan:\n` +
+        `• Nama Pemilik / Agen: ${ownerName}\n` +
+        `• Lokasi & Luas Lahan: ${landSpec}\n` +
+        `• Perkiraan Harga Tanah: ${formatRupiah(landPrice)}\n` +
+        `• Paket Promosi Pilihan: ${pkg.name} (Biaya Awal: ${formatRupiah(pkg.fee)}, Komisi Sukses: ${(pkg.rate * 100).toFixed(1)}% / Est. ${formatRupiah(commission)})\n\n` +
+        `Mohon dibantu proses verifikasi dan penayangannya di TENGOK.LAH.`
+      );
+      window.open(`https://wa.me/6282382437189?text=${message}`, '_blank', 'noopener');
+    }
+
+    function getSatelitLahanSvg(kecamatan, luas, lat, lng) {
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+          <defs>
+            <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#2D4A22" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="600" height="360" fill="#1B3016"/>
+          <rect width="600" height="360" fill="url(#grid)"/>
+          <polygon points="190,110 410,95 435,245 175,255" fill="#C8F74A" fill-opacity="0.28" stroke="#C8F74A" stroke-width="4" stroke-dasharray="10,6"/>
+          <text x="300" y="168" font-family="sans-serif" font-weight="bold" font-size="20" text-anchor="middle" fill="#FFFFFF">BIDANG TANAH ${kecamatan.toUpperCase()}</text>
+          <text x="300" y="196" font-family="monospace" font-weight="bold" font-size="14" text-anchor="middle" fill="#C8F74A">Luas ${luas} • ${lat}, ${lng}</text>
+          <text x="300" y="222" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#D1D5DB">Periksa folder assets/ hasil ekstrak assets.zip</text>
+        </svg>`
+      );
+    }
+
+    const PHRASES = [
+      'kontak pemilik asli!',
+      'cakupan 17 kapanewon!',
+      '18 fasilitas strategis!',
+      'langsung ke penjualnya!'
+    ];
+    let phraseIdx = 0;
+    setInterval(() => {
+      if (isSimbahMode) return;
+      phraseIdx = (phraseIdx + 1) % PHRASES.length;
+      const el = document.getElementById('moving-phrase');
+      if (el) {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px) rotate(-1deg)';
+        setTimeout(() => {
+          el.textContent = PHRASES[phraseIdx];
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0px) rotate(-1deg)';
+        }, 180);
+      }
+    }, 2600);
+
+    function setVibe(mode) {
+      if (isSimbahMode) return;
+      document.body.setAttribute('data-vibe', mode);
+    }
+
+    let isSimbahMode = false;
+    function toggleSimbahMode() {
+      isSimbahMode = !isSimbahMode;
+      const normalView = document.getElementById('mode-normal-view');
+      const simbahView = document.getElementById('mode-simbah-view');
+      const normalTicker = document.getElementById('normal-ticker');
+      const normalNavLinks = document.getElementById('normal-nav-links');
+      const normalVibe = document.getElementById('normal-vibe-picker');
+      const normalTools = document.getElementById('normal-right-tools');
+      const btnToggle = document.getElementById('btn-toggle-simbah');
+      const btnIcon = document.getElementById('simbah-btn-icon');
+      const btnLabel = document.getElementById('simbah-btn-label');
+
+      if (isSimbahMode) {
+        document.body.classList.add('simbah-active');
+        normalView.classList.add('hidden');
+        normalTicker.classList.add('hidden');
+        normalNavLinks.classList.add('hidden');
+        normalVibe.classList.add('hidden');
+        normalTools.classList.add('hidden');
+
+        simbahView.classList.remove('hidden');
+        btnToggle.classList.remove('bg-butter');
+        btnToggle.classList.add('bg-[#064E3B]', 'text-white');
+        btnIcon.textContent = '🔙';
+        btnLabel.textContent = 'Mode Normal';
+
+        renderSimbahCards(tanahData);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        speakSimbahWelcome();
+      } else {
+        document.body.classList.remove('simbah-active');
+        simbahView.classList.add('hidden');
+
+        normalView.classList.remove('hidden');
+        normalTicker.classList.remove('hidden');
+        normalNavLinks.classList.add('lg:flex');
+        normalVibe.classList.add('sm:flex');
+        normalTools.classList.remove('hidden');
+
+        btnToggle.classList.remove('bg-[#064E3B]', 'text-white');
+        btnToggle.classList.add('bg-butter');
+        btnIcon.textContent = '👵';
+        btnLabel.textContent = 'Mode Lansia';
+
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (map) setTimeout(() => map.invalidateSize(), 250);
+      }
+    }
+
+    function speakTextSimbah(teks) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(teks);
+      utterance.lang = 'id-ID';
+      utterance.rate = 0.86;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakSimbahWelcome() {
+      speakTextSimbah(
+        "Selamat datang di Mode Lansia Tengok Lah Sleman. Tersedia pilihan tanah di seluruh 17 kecamatan Kabupaten Sleman lengkap dengan nomor telepon pemilik atau penjual tanah aslinya. Tekan tombol biru besar bertuliskan Tekan Untuk Bicara untuk menyebutkan nama kecamatan, atau tekan tombol kuning Bacakan Info pada setiap pilihan tanah."
+      );
+    }
+
+    function speakSingleLandSimbah(id) {
+      const item = tanahData.find(t => t.id === id);
+      if (!item) return;
+      const kalimat = `Pilihan tanah di Kapanewon ${item.kecamatan}. ${item.nama}. Alamat di ${item.alamat}. Luas tanah ${item.luasNum} meter persegi, sertifikat hak milik. Perkiraan harga total ${item.hargaLisan}. Pemilik atau penjual aslinya adalah ${item.penjualNama}. Fasilitas terdekat antara lain ${item.fasilitasHighlight}. Untuk langsung menelepon penjual tanahnya, silakan tekan tombol hijau bertuliskan Telepon Pemilik di bawah foto ini.`;
+      speakTextSimbah(kalimat);
+    }
+
+    function speakAllSimbahListings() {
+      speakTextSimbah(`Terdapat 17 lokasi tanah di seluruh Kapanewon Kabupaten Sleman, mulai dari Mlati, Depok, Sleman, Ngaglik, Gamping, Godean, Moyudan, Minggir, Seyegan, Tempel, Turi, Pakem, Cangkringan, Ngemplak, Kalasan, Prambanan, hingga Berbah. Silakan tekan tombol biru dan sebutkan nama kecamatan yang Bapak atau Ibu inginkan.`);
+    }
+
+    function startSimbahVoiceSearch() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById('simbah-voice-status');
+      if (!SpeechRecognition) {
+        statusEl.textContent = '⚠️ Maaf, pencarian suara hanya jalan di browser Google Chrome.';
+        speakTextSimbah('Maaf Bapak dan Ibu, pencarian suara hanya dapat digunakan di aplikasi Google Chrome.');
+        return;
+      }
+      const rec = new SpeechRecognition();
+      rec.lang = 'id-ID';
+      statusEl.textContent = '🎙️ SILAKAN BICARA SEKARANG... (Sebutkan nama kecamatan di Sleman)';
+      speakTextSimbah('Silakan sebutkan nama kecamatannya sekarang.');
+
+      rec.onresult = (e) => {
+        const ucapan = e.results[0][0].transcript;
+        const kataKunci = ucapan.toLowerCase();
+        statusEl.textContent = `✅ Bapak/Ibu menyebutkan: "${ucapan}"`;
+
+        const hasil = tanahData.filter(item =>
+          item.kecamatan.toLowerCase().includes(kataKunci) ||
+          kataKunci.includes(item.kecamatan.toLowerCase()) ||
+          item.alamat.toLowerCase().includes(kataKunci) ||
+          item.nama.toLowerCase().includes(kataKunci)
+        );
+
+        if (hasil.length > 0) {
+          renderSimbahCards(hasil);
+          const itemPertama = hasil[0];
+          speakTextSimbah(
+            `Ditemukan tanah di ${itemPertama.kecamatan}. Yaitu ${itemPertama.nama}, luas ${itemPertama.luasNum} meter persegi, perkiraan harga total ${itemPertama.hargaLisan}. Pemilik atau penjual aslinya ${itemPertama.penjualNama}. Silakan tekan tombol hijau di layar untuk langsung menelepon pemiliknya.`
+          );
+        } else {
+          renderSimbahCards(tanahData);
+          speakTextSimbah(`Maaf, pencarian ${ucapan} belum cocok. Berikut ditampilkan seluruh 17 kecamatan di Sleman.`);
+        }
+      };
+
+      rec.onerror = () => {
+        statusEl.textContent = '⚠️ Suara belum terdengar jelas. Tekan tombol biru dan ulangi lagi.';
+        speakTextSimbah('Maaf suara belum terdengar jelas. Silakan tekan tombol biru besar dan ulangi lagi.');
+      };
+
+      rec.start();
+    }
+
+    function resetSimbahFilter() {
+      renderSimbahCards(tanahData);
+      document.getElementById('simbah-voice-status').textContent = 'Menampilkan seluruh 17 Kapanewon di Kabupaten Sleman.';
+      speakAllSimbahListings();
+    }
+
+    function renderSimbahCards(items) {
+      const container = document.getElementById('simbah-cards-container');
+      container.innerHTML = items.map((item, idx) => {
+        const fallbackImg = getSatelitLahanSvg(item.kecamatan, item.luas, item.lat, item.lng);
+        const waMsg = encodeURIComponent(
+          `Halo ${item.penjualNama}, saya ingin menanyakan tanah ${item.nama} (${item.alamat}, luas ${item.luas}) yang tercantum di TENGOK.LAH Sleman.`
+        );
+        return `
+          <article class="rounded-3xl border-4 border-black bg-white p-6 sm:p-8 shadow-[0_8px_0_#000000] space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-4 border-black pb-4">
+              <span class="rounded-xl bg-black text-[#FFE066] px-4 py-1.5 text-xl font-extrabold">
+                #${idx + 1} • KAPANEWON ${item.kecamatan.toUpperCase()}
+              </span>
+              <span class="rounded-xl border-2 border-black bg-[#C8F74A] px-4 py-1.5 text-lg font-extrabold text-black">
+                Sertifikat ${item.status}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-5">
+                <img src="${item.foto}" onerror="this.onerror=null;this.src='${fallbackImg}'" alt="${item.nama}" class="h-60 w-full object-cover rounded-2xl border-4 border-black" />
+              </div>
+              <div class="md:col-span-7 space-y-3">
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-black leading-snug">${item.nama}</h3>
+                <p class="text-lg sm:text-xl font-semibold text-black">📍 Alamat: ${item.alamat}</p>
+                <p class="text-xl sm:text-2xl font-extrabold text-black">📐 Luas Tanah: ${item.luasNum} meter persegi</p>
+                <p class="text-lg font-semibold text-black">🏥 Fasilitas Dekat: ${item.fasilitasHighlight}</p>
+                <div class="rounded-2xl border-4 border-black bg-[#FEF08A] p-4">
+                  <span class="block text-base font-bold text-black">PERKIRAAN HARGA TOTAL:</span>
+                  <span class="text-2xl sm:text-3xl font-extrabold text-black">${item.hargaLisan}</span>
+                </div>
+                <div class="rounded-2xl border-2 border-black bg-gray-100 p-4">
+                  <span class="block text-base font-bold text-black">PEMILIK / PENJUAL TANAH ASLI:</span>
+                  <span class="text-xl font-extrabold text-black block">${item.penjualNama}</span>
+                  <span class="text-lg font-bold text-black block mt-1">${item.penjualKontakText}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <button type="button" onclick="speakSingleLandSimbah('${item.id}')" class="rounded-2xl border-4 border-black bg-[#FFE066] hover:bg-yellow-300 py-5 px-4 text-center text-xl font-extrabold text-black flex flex-col items-center justify-center gap-1 shadow-[0_5px_0_#000000] cursor-pointer">
+                <span class="text-3xl">🔊</span>
+                <span>BACAKAN INFO</span>
+              </button>
+              <a href="tel:${item.penjualTelp}" class="rounded-2xl border-4 border-black bg-[#16A34A] hover:bg-green-700 py-5 px-4 text-center text-xl font-extrabold text-white flex flex-col items-center justify-center gap-1 shadow-[0_5px_0_#000000]">
+                <span class="text-3xl">📞</span>
+                <span>TELEPON PEMILIK</span>
+              </a>
+              <a href="https://wa.me/${item.penjualWa}?text=${waMsg}" target="_blank" rel="noopener" class="rounded-2xl border-4 border-black bg-[#C8F74A] hover:bg-lime-300 py-5 px-4 text-center text-xl font-extrabold text-black flex flex-col items-center justify-center gap-1 shadow-[0_5px_0_#000000]">
+                <span class="text-3xl">💬</span>
+                <span>CHAT PEMILIK (WA)</span>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    const REAL_SELLERS = {
+      eraMlati: {
+        penjualNama: 'Eka Lestari — ERA iREA Yogyakarta',
+        penjualTelp: '+62818277896',
+        penjualWa: '62818277896',
+        penjualKontakText: 'Telp / WA: +62 818-277-896',
+        sumberListing: 'ERA iREA Yogyakarta',
+        portalUrl: 'https://www.list.id/property/tanah-sinduadi-mlati-sleman/'
+      },
+      wastuDepok: {
+        penjualNama: 'Rafiq Mubarak — Wastu Property Jogja',
+        penjualTelp: '+622742254416',
+        penjualWa: '628988718025',
+        penjualKontakText: 'WA: +62 898-8718-025 • Kantor: (0274) 225-4416',
+        sumberListing: 'PT Wastu Pratama Wijaya',
+        portalUrl: 'https://rafiqwastuproperty.biz.id/kontak'
+      },
+      rayWhiteSleman: {
+        penjualNama: 'Ray White Central Jogja (Area Sleman)',
+        penjualTelp: '+622746429696',
+        penjualWa: '6282223817181',
+        penjualKontakText: 'Telp: (0274) 6429696 • WA: +62 822-2381-7181',
+        sumberListing: 'Ray White Central Jogja',
+        portalUrl: 'https://centraljogja.raywhite.co.id/properti/481144/tanah-450-meter-persegi-lokasi-dekat-sch-sendangadi-mlati-sleman'
+      },
+      jogjaPropNorth: {
+        penjualNama: 'JogjaProperty Sleman Utara',
+        penjualTelp: '+6285727811883',
+        penjualWa: '6285727811883',
+        penjualKontakText: 'Telp / WA: +62 857-2781-1883',
+        sumberListing: 'Direktori Properti Sleman',
+        portalUrl: 'https://www.rumah123.com/agen-properti/area/sleman/'
+      },
+      garudaProp: {
+        penjualNama: 'Garuda Property Jogja',
+        penjualTelp: '+628988718025',
+        penjualWa: '628988718025',
+        penjualKontakText: 'Kantor Kentungan Sleman • WA: +62 898-8718-025',
+        sumberListing: 'Garuda Property Jogja',
+        portalUrl: 'https://www.99.co/id/jual/tanah/sleman'
+      }
+    };
+
+    const FALLBACK_TANAH = [
+      {
+        id: 'LHN-001',
+        nama: 'Tanah Pekarangan Strategis Mlati',
+        kecamatan: 'Mlati',
+        alamat: 'Jl. Kutu Tegal, Sinduadi, Kapanewon Mlati, Sleman',
+        lat: -7.7525,
+        lng: 110.3621,
+        luasNum: 493,
+        hargaPerM2: 5000000,
+        luas: '493 m²',
+        status: 'SHM',
+        harga: 'Rp 5,0 Jt/m²',
+        hargaLisan: 'Rp 2,46 Miliar (Dua Miliar Empat Ratus Enam Puluh Lima Juta Rupiah)',
+        foto: 'assets/1.Mlati.jpg',
+        fasilitasHighlight: 'Jogja City Mall (JCM), UTY, Terminal Jombor & RSA UGM',
+        deskripsi: 'Lahan pekarangan kosong 493 m² SHM dekat Jl. Magelang, Jogja City Mall, dan Terminal Jombor. Akses jalan aspal lebar.',
+        ...REAL_SELLERS.eraMlati
+      },
+      {
+        id: 'LHN-002',
+        nama: 'Kavling Tanah Komersial Condongcatur Depok',
+        kecamatan: 'Depok',
+        alamat: 'Dabag, Condongcatur, Kapanewon Depok, Sleman',
+        lat: -7.7589,
+        lng: 110.4024,
+        luasNum: 380,
+        hargaPerM2: 6200000,
+        luas: '380 m²',
+        status: 'SHM',
+        harga: 'Rp 6,2 Jt/m²',
+        hargaLisan: 'Rp 2,35 Miliar (Dua Miliar Tiga Ratus Lima Puluh Enam Juta Rupiah)',
+        foto: 'assets/2.Depok.jpg',
+        fasilitasHighlight: 'Pakuwon Mall, RS JIH, UPN Veteran & UGM',
+        deskripsi: 'Tanah kavling siap bangun zona kampus & bisnis dekat Ring Road Utara, RS JIH, Pakuwon Mall, UPN, dan AMIKOM.',
+        ...REAL_SELLERS.wastuDepok
+      },
+      {
+        id: 'LHN-003',
+        nama: 'Tanah Pekarangan Jalur Kuning Sleman',
+        kecamatan: 'Sleman',
+        alamat: 'Tridadi / Sendangadi, Kapanewon Sleman, Sleman',
+        lat: -7.7156,
+        lng: 110.3556,
+        luasNum: 450,
+        hargaPerM2: 2800000,
+        luas: '450 m²',
+        status: 'SHM',
+        harga: 'Rp 2,8 Jt/m²',
+        hargaLisan: 'Rp 1,26 Miliar (Satu Miliar Dua Ratus Enam Puluh Juta Rupiah)',
+        foto: 'assets/3.Sleman.jpg',
+        fasilitasHighlight: 'Sleman City Hall (SCH), Kompleks Pemkab Sleman & RSUD Sleman',
+        deskripsi: 'Lahan pekarangan 450 m² SHM jalur kuning akses mobil simpangan dekat Sleman City Hall & pusat pemerintahan Sleman.',
+        ...REAL_SELLERS.rayWhiteSleman
+      },
+      {
+        id: 'LHN-004',
+        nama: 'Lahan Tanah Pekarangan Sariharjo Ngaglik',
+        kecamatan: 'Ngaglik',
+        alamat: 'Sariharjo / Kentungan, Kapanewon Ngaglik, Sleman',
+        lat: -7.7285,
+        lng: 110.3865,
+        luasNum: 520,
+        hargaPerM2: 3900000,
+        luas: '520 m²',
+        status: 'SHM',
+        harga: 'Rp 3,9 Jt/m²',
+        hargaLisan: 'Rp 2,02 Miliar (Dua Miliar Dua Puluh Delapan Juta Rupiah)',
+        foto: 'assets/4.Ngaglik.jpg',
+        fasilitasHighlight: 'Koridor Jl. Kaliurang, Kampus UGM, RSUP Sardjito & RS JIH',
+        deskripsi: 'Tanah pekarangan datar koridor Jl. Kaliurang – Palagan, 7 menit ke UGM. Cocok untuk hunian maupun investasi.',
+        ...REAL_SELLERS.garudaProp
+      },
+      {
+        id: 'LHN-005',
+        nama: 'Tanah Pekarangan Ringroad Barat Gamping',
+        kecamatan: 'Gamping',
+        alamat: 'Ambarketawang, Kapanewon Gamping, Sleman',
+        lat: -7.7985,
+        lng: 110.3245,
+        luasNum: 420,
+        hargaPerM2: 3400000,
+        luas: '420 m²',
+        status: 'SHM',
+        harga: 'Rp 3,4 Jt/m²',
+        hargaLisan: 'Rp 1,42 Miliar (Satu Miliar Empat Ratus Dua Puluh Delapan Juta Rupiah)',
+        foto: 'assets/5.Gamping-Ringroad Barat.jpeg',
+        fasilitasHighlight: 'Kampus UMY, RS PKU Muhammadiyah Gamping & Pasar Gamping',
+        deskripsi: 'Tanah kosong siap bangun dekat jalur utama Yogyakarta–Wates, kampus UMY, dan RS PKU Gamping.',
+        ...REAL_SELLERS.eraMlati
+      },
+      {
+        id: 'LHN-006',
+        nama: 'Tanah Pekarangan Asri Sidoarum Godean',
+        kecamatan: 'Godean',
+        alamat: 'Sidoarum, Kapanewon Godean, Sleman',
+        lat: -7.7712,
+        lng: 110.3015,
+        luasNum: 500,
+        hargaPerM2: 2700000,
+        luas: '500 m²',
+        status: 'SHM',
+        harga: 'Rp 2,7 Jt/m²',
+        hargaLisan: 'Rp 1,35 Miliar (Satu Miliar Tiga Ratus Lima Puluh Juta Rupiah)',
+        foto: 'assets/6.Godean-Sidoarum.jpeg',
+        fasilitasHighlight: 'Pasar Induk Godean, Puskesmas Godean & Akses Jl. Godean Km 7',
+        deskripsi: 'Bidang tanah pekarangan di barat kota Jogja, akses jalan lingkungan beraspal dan lingkungan tenang.',
+        ...REAL_SELLERS.rayWhiteSleman
+      },
+      {
+        id: 'LHN-007',
+        nama: 'Lahan Tanah Luas Sumberagung Moyudan',
+        kecamatan: 'Moyudan',
+        alamat: 'Sumberagung, Kapanewon Moyudan, Sleman',
+        lat: -7.7765,
+        lng: 110.2468,
+        luasNum: 750,
+        hargaPerM2: 1250000,
+        luas: '750 m²',
+        status: 'SHM',
+        harga: 'Rp 1,25 Jt/m²',
+        hargaLisan: 'Rp 937 Juta (Sembilan Ratus Tiga Puluh Tujuh Juta Lima Ratus Ribu Rupiah)',
+        foto: 'assets/7.Moyudan-Sumberagung.jpeg',
+        fasilitasHighlight: 'Kantor Kapanewon Moyudan, Pasar Moyudan & Jalur Penghubung Kulon Progo',
+        deskripsi: 'Tanah datar subur dan luas di sisi barat Sleman, cocok untuk kebun produktif maupun kavling pekarangan.',
+        ...REAL_SELLERS.jogjaPropNorth
+      },
+      {
+        id: 'LHN-008',
+        nama: 'Tanah Pekarangan Sendangagung Minggir',
+        kecamatan: 'Minggir',
+        alamat: 'Sendangagung, Kapanewon Minggir, Sleman',
+        lat: -7.7312,
+        lng: 110.2485,
+        luasNum: 680,
+        hargaPerM2: 1150000,
+        luas: '680 m²',
+        status: 'SHM',
+        harga: 'Rp 1,15 Jt/m²',
+        hargaLisan: 'Rp 782 Juta (Tujuh Ratus Delapan Puluh Dua Juta Rupiah)',
+        foto: 'assets/8.Minggir-Sendangagung.jpeg',
+        fasilitasHighlight: 'Pasar Kebonagung Minggir, Puskesmas Minggir & Jembatan Kebonagung',
+        deskripsi: 'Lahan pekarangan luas di kawasan pedesaan asri dengan akses jalan kabupaten mulus.',
+        ...REAL_SELLERS.jogjaPropNorth
+      },
+      {
+        id: 'LHN-009',
+        nama: 'Tanah Pekarangan Margokaton Seyegan',
+        kecamatan: 'Seyegan',
+        alamat: 'Margokaton, Kapanewon Seyegan, Sleman',
+        lat: -7.7265,
+        lng: 110.3032,
+        luasNum: 550,
+        hargaPerM2: 1650000,
+        luas: '550 m²',
+        status: 'SHM',
+        harga: 'Rp 1,65 Jt/m²',
+        hargaLisan: 'Rp 907 Juta (Sembilan Ratus Tujuh Juta Lima Ratus Ribu Rupiah)',
+        foto: 'assets/9.Margokaton-Syegan.jpeg',
+        fasilitasHighlight: 'Akses Rencana Tol Jogja–Bawen, Pasar Seyegan & RSUD Sleman',
+        deskripsi: 'Bidang tanah pekarangan dekat koridor rencana exit tol Jogja–Bawen dan jalur penghubung Godean–Tempel.',
+        ...REAL_SELLERS.rayWhiteSleman
+      },
+      {
+        id: 'LHN-010',
+        nama: 'Lahan Tanah Jalur Magelang Tempel',
+        kecamatan: 'Tempel',
+        alamat: 'Lumbungrejo, Kapanewon Tempel, Sleman',
+        lat: -7.6585,
+        lng: 110.3265,
+        luasNum: 620,
+        hargaPerM2: 1950000,
+        luas: '620 m²',
+        status: 'SHM',
+        harga: 'Rp 1,95 Jt/m²',
+        hargaLisan: 'Rp 1,2 Miliar (Satu Miliar Dua Ratus Sembilan Juta Rupiah)',
+        foto: 'assets/10.Tanah Jalu Magelang.jpeg',
+        fasilitasHighlight: 'Jalur Utama Yogyakarta–Magelang, Pasar Tempel & RSUD Sleman',
+        deskripsi: 'Tanah kosong datar dekat perbatasan Sleman–Magelang dan akses rencana gerbang tol.',
+        ...REAL_SELLERS.jogjaPropNorth
+      },
+      {
+        id: 'LHN-011',
+        nama: 'Tanah Kebun & Pekarangan Donokerto Turi',
+        kecamatan: 'Turi',
+        alamat: 'Donokerto, Kapanewon Turi, Sleman',
+        lat: -7.6482,
+        lng: 110.3785,
+        luasNum: 800,
+        hargaPerM2: 1350000,
+        luas: '800 m²',
+        status: 'SHM',
+        harga: 'Rp 1,35 Jt/m²',
+        hargaLisan: 'Rp 1,08 Miliar (Satu Miliar Delapan Puluh Juta Rupiah)',
+        foto: 'assets/11.Donokerti-Turi.jpeg',
+        fasilitasHighlight: 'Agrowisata Salak Pondoh Turi, Pasar Turi & Pemandangan Gunung Merapi',
+        deskripsi: 'Lahan subur berudara pegunungan sejuk dengan latar Gunung Merapi, cocok untuk agrowisata atau kavling.',
+        ...REAL_SELLERS.jogjaPropNorth
+      },
+      {
+        id: 'LHN-012',
+        nama: 'Lahan Tanah Koridor Kaliurang Pakem',
+        kecamatan: 'Pakem',
+        alamat: 'Hargobinangun / Pakembinangun, Kapanewon Pakem, Sleman',
+        lat: -7.6655,
+        lng: 110.4185,
+        luasNum: 580,
+        hargaPerM2: 2600000,
+        luas: '580 m²',
+        status: 'SHM',
+        harga: 'Rp 2,6 Jt/m²',
+        hargaLisan: 'Rp 1,5 Miliar (Satu Miliar Lima Ratus Delapan Juta Rupiah)',
+        foto: 'assets/12.Pakem.png',
+        fasilitasHighlight: 'Kampus Terpadu UII Jakal, RS Panti Nugroho Pakem & Wisata Kaliurang',
+        deskripsi: 'Tanah pekarangan sejuk utara Jogja, dekat RS Panti Nugroho, Pasar Pakem, dan Kampus Terpadu UII.',
+        ...REAL_SELLERS.jogjaPropNorth
+      },
+      {
+        id: 'LHN-013',
+        nama: 'Tanah Pekarangan Argomulyo Cangkringan',
+        kecamatan: 'Cangkringan',
+        alamat: 'Argomulyo, Kapanewon Cangkringan, Sleman',
+        lat: -7.6695,
+        lng: 110.4565,
+        luasNum: 700,
+        hargaPerM2: 1200000,
+        luas: '700 m²',
+        status: 'SHM',
+        harga: 'Rp 1,2 Jt/m²',
+        hargaLisan: 'Rp 840 Juta (Delapan Ratus Empat Puluh Juta Rupiah)',
+        foto: 'assets/13Argomulyo-Cangkringan.jpeg',
+        fasilitasHighlight: 'Merapi Golf, Kawasan Wisata Lereng Merapi & Puskesmas Cangkringan',
+        deskripsi: 'Bidang tanah di zona aman permukiman Cangkringan selatan dengan panorama hijau dan sumber air melimpah.',
+        ...REAL_SELLERS.garudaProp
+      },
+      {
+        id: 'LHN-014',
+        nama: 'Tanah Pekarangan Wedomartani Ngemplak',
+        kecamatan: 'Ngemplak',
+        alamat: 'Wedomartani, Kapanewon Ngemplak, Sleman',
+        lat: -7.7165,
+        lng: 110.4365,
+        luasNum: 460,
+        hargaPerM2: 3200000,
+        luas: '460 m²',
+        status: 'SHM',
+        harga: 'Rp 3,2 Jt/m²',
+        hargaLisan: 'Rp 1,47 Miliar (Satu Miliar Empat Ratus Tujuh Puluh Dua Juta Rupiah)',
+        foto: 'assets/14.ngemplak.jpeg',
+        fasilitasHighlight: 'Stadion Maguwoharjo, Kampus UII Jakal, Kampus Sanata Dharma Paingan & RS JIH',
+        deskripsi: 'Tanah kavling siap bangun di Wedomartani Ngemplak, dekat Stadion Maguwoharjo dan kawasan kampus.',
+        ...REAL_SELLERS.wastuDepok
+      },
+      {
+        id: 'LHN-015',
+        nama: 'Tanah Pekarangan Purwomartani Kalasan',
+        kecamatan: 'Kalasan',
+        alamat: 'Purwomartani, Kapanewon Kalasan, Sleman',
+        lat: -7.7685,
+        lng: 110.4645,
+        luasNum: 480,
+        hargaPerM2: 3100000,
+        luas: '480 m²',
+        status: 'SHM',
+        harga: 'Rp 3,1 Jt/m²',
+        hargaLisan: 'Rp 1,48 Miliar (Satu Miliar Empat Ratus Delapan Puluh Delapan Juta Rupiah)',
+        foto: 'assets/15.Kalasan.jpeg',
+        fasilitasHighlight: 'Bandara Adisutjipto, Stasiun Maguwo, Candi Sambisari & RS Panti Rini',
+        deskripsi: 'Tanah kosong strategis dekat Jl. Raya Jogja–Solo, Bandara Adisutjipto, dan kawasan Candi Sambisari.',
+        ...REAL_SELLERS.wastuDepok
+      },
+      {
+        id: 'LHN-016',
+        nama: 'Lahan Tanah Bokoharjo Prambanan',
+        kecamatan: 'Prambanan',
+        alamat: 'Bokoharjo, Kapanewon Prambanan, Sleman',
+        lat: -7.7645,
+        lng: 110.4945,
+        luasNum: 540,
+        hargaPerM2: 2450000,
+        luas: '540 m²',
+        status: 'SHM',
+        harga: 'Rp 2,45 Jt/m²',
+        hargaLisan: 'Rp 1,32 Miliar (Satu Miliar Tiga Ratus Dua Puluh Tiga Juta Rupiah)',
+        foto: 'assets/16.Prambanan.jpeg',
+        fasilitasHighlight: 'Taman Wisata Candi Prambanan, RSUD Prambanan, Stasiun Brambanan & Tebing Breksi',
+        deskripsi: 'Bidang tanah di kawasan strategis pariwisata Prambanan dan pintu gerbang timur DIY, dekat RSUD Prambanan.',
+        ...REAL_SELLERS.rayWhiteSleman
+      },
+      {
+        id: 'LHN-017',
+        nama: 'Tanah Pekarangan Jogotirto Berbah',
+        kecamatan: 'Berbah',
+        alamat: 'Jogotirto / Tegaltirto, Kapanewon Berbah, Sleman',
+        lat: -7.8045,
+        lng: 110.4525,
+        luasNum: 510,
+        hargaPerM2: 2250000,
+        luas: '510 m²',
+        status: 'SHM',
+        harga: 'Rp 2,25 Jt/m²',
+        hargaLisan: 'Rp 1,14 Miliar (Satu Miliar Seratus Empat Puluh Tujuh Juta Lima Ratus Ribu Rupiah)',
+        foto: 'assets/17.Berbah.jpeg',
+        fasilitasHighlight: 'Bandara Adisutjipto, Kids Fun Park, Lava Bantal & Puskesmas Berbah',
+        deskripsi: 'Tanah pekarangan tenang di tenggara Sleman dengan akses mudah menuju Jl. Wonosari dan Bandara Adisutjipto.',
+        ...REAL_SELLERS.wastuDepok
+      }
+    ];
+
+    const FALLBACK_FASILITAS = [
+      { nama: 'Universitas Gadjah Mada (UGM)', kategori: 'Pendidikan Tinggi', ket: 'Bulaksumur, Depok — Kampus utama', lat: -7.7713, lng: 110.3775 },
+      { nama: 'Universitas Negeri Yogyakarta (UNY)', kategori: 'Pendidikan Tinggi', ket: 'Karangmalang, Depok — Kampus negeri', lat: -7.7747, lng: 110.3861 },
+      { nama: 'UPN "Veteran" Yogyakarta', kategori: 'Pendidikan Tinggi', ket: 'Condongcatur, Depok — Ringroad Utara', lat: -7.7621, lng: 110.4091 },
+      { nama: 'Kampus Terpadu UII Jakal', kategori: 'Pendidikan Tinggi', ket: 'Jl. Kaliurang Km 14.5, Ngaglik–Pakem', lat: -7.6878, lng: 110.4143 },
+      { nama: 'Universitas Teknologi Yogyakarta (UTY)', kategori: 'Pendidikan Tinggi', ket: 'Ringroad Utara Jombor, Mlati', lat: -7.7473, lng: 110.3554 },
+      { nama: 'Universitas Muhammadiyah Yogyakarta (UMY)', kategori: 'Pendidikan Tinggi', ket: 'Ringroad Barat Tamantirto / Gamping', lat: -7.8105, lng: 110.3218 },
+      { nama: 'RSUP Dr. Sardjito', kategori: 'Rumah Sakit Rujukan', ket: 'Sekip, Depok — RS Rujukan Nasional', lat: -7.7686, lng: 110.3735 },
+      { nama: 'RSUD Sleman', kategori: 'Rumah Sakit Daerah', ket: 'Jl. Bhayangkara, Tridadi, Sleman', lat: -7.6869, lng: 110.3422 },
+      { nama: 'RSUD Prambanan', kategori: 'Rumah Sakit Daerah', ket: 'Bokoharjo, Prambanan — Sleman Timur', lat: -7.7795, lng: 110.4865 },
+      { nama: 'Rumah Sakit JIH (Jogja International Hospital)', kategori: 'Rumah Sakit Swasta', ket: 'Ringroad Utara, Condongcatur, Depok', lat: -7.7576, lng: 110.4036 },
+      { nama: 'Rumah Sakit Akademik (RSA) UGM', kategori: 'Rumah Sakit Pendidikan', ket: 'Kronggahan, Trihanggo, Gamping–Mlati', lat: -7.7426, lng: 110.3506 },
+      { nama: 'RS Panti Nugroho Pakem', kategori: 'Rumah Sakit', ket: 'Jl. Kaliurang Km 17, Pakem — Sleman Utara', lat: -7.6682, lng: 110.4198 },
+      { nama: 'Sleman City Hall (SCH)', kategori: 'Pusat Perbelanjaan', ket: 'Jl. Magelang Km 9.6, Tridadi, Sleman', lat: -7.7176, lng: 110.3596 },
+      { nama: 'Jogja City Mall (JCM)', kategori: 'Pusat Perbelanjaan', ket: 'Jl. Magelang Km 6, Sinduadi, Mlati', lat: -7.7533, lng: 110.3612 },
+      { nama: 'Pakuwon Mall Jogja', kategori: 'Pusat Perbelanjaan', ket: 'Ringroad Utara, Condongcatur, Depok', lat: -7.7592, lng: 110.3991 },
+      { nama: 'Bandara Internasional Adisutjipto', kategori: 'Transportasi Udara', ket: 'Maguwoharjo, Depok–Kalasan', lat: -7.7881, lng: 110.4317 },
+      { nama: 'Stasiun Kereta Api Maguwo', kategori: 'Transportasi Rel', ket: 'Maguwoharjo, Depok — KRL Jogja–Solo', lat: -7.7852, lng: 110.4335 },
+      { nama: 'Terminal Bus Tipe A Jombor', kategori: 'Transportasi Darat', ket: 'Sinduadi, Mlati — Simpul Bus AKAP/TransJogja', lat: -7.7478, lng: 110.3625 }
+    ];
+
+    let map, radiusCircle, activeLand = null;
+    let currentRadiusKm = 5.0;
+    let tanahData = [];
+    let fasilitasData = [];
+    let landMarkers = [];
+    let currentTileLayer;
+    let savedIds = JSON.parse(localStorage.getItem('tengoklah_saved') || '[]');
+
+    const BASEMAPS = {
+      satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '© Esri World Imagery',
+        maxZoom: 19
+      }),
+      esriStreet: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '© Esri Street Map',
+        maxZoom: 19
+      }),
+      topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenTopoMap',
+        maxZoom: 17
+      })
+    };
+
+    function formatRupiah(angka) {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(angka);
+    }
+
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function switchBasemap(type, btn) {
+      if (!map || !BASEMAPS[type]) return;
+      if (currentTileLayer) map.removeLayer(currentTileLayer);
+      currentTileLayer = BASEMAPS[type].addTo(map);
+      document.querySelectorAll('#map-layer-controls .chip-tab').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const labels = { satellite: '● Satelit Aktif', esriStreet: '● Peta Jalan Aktif', topo: '● Topografi Aktif' };
+      document.getElementById('map-status-badge').textContent = labels[type] || '● Peta Aktif';
+    }
+
+    function createStickerPin(label, isFacility = false) {
+      const bg = isFacility ? '#FFFFFF' : '#C8F74A';
+      return L.divIcon({
+        className: 'sticker-pin',
+        html: `<div style="background:${bg};color:#141519;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:10px;padding:3px 9px;border-radius:999px;border:2px solid #141519;box-shadow:2.5px 2.5px 0px #141519;white-space:nowrap;transform:translate(-25%,-50%);">${label}</div>`,
+        iconSize: [24, 24]
+      });
+    }
+
+    function updateSavedUI() {
+      document.getElementById('saved-count').textContent = savedIds.length;
+      if (activeLand) {
+        const isSaved = savedIds.includes(activeLand.id);
+        document.getElementById('text-save-active').textContent = isSaved ? 'Tersimpan' : 'Simpan';
+        document.getElementById('icon-save-active').className = isSaved ? 'ph-fill ph-heart text-coral' : 'ph-bold ph-heart';
+      }
+      const listContainer = document.getElementById('saved-list-container');
+      if (savedIds.length === 0) {
+        listContainer.innerHTML = `<p class="text-xs text-ink/60">Belum ada spot yang disimpan.</p>`;
+      } else {
+        listContainer.innerHTML = savedIds.map(id => {
+          const item = tanahData.find(t => t.id === id);
+          if (!item) return '';
+          return `
+            <div class="flex items-center justify-between rounded-xl border border-ink bg-paper p-2.5">
+              <div onclick="selectLandById('${item.id}', true); toggleSavedDrawer();" class="cursor-pointer">
+                <p class="font-display text-sm font-extrabold text-ink">${item.nama}</p>
+                <p class="font-mono text-[11px] text-ink/65">${item.luas} • ${item.penjualNama}</p>
+              </div>
+              <button type="button" onclick="toggleSaveById('${item.id}')" class="text-xs font-bold text-coral px-2 py-1 cursor-pointer">Hapus</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function toggleSaveById(id) {
+      if (savedIds.includes(id)) {
+        savedIds = savedIds.filter(x => x !== id);
+      } else {
+        savedIds.push(id);
+      }
+      localStorage.setItem('tengoklah_saved', JSON.stringify(savedIds));
+      updateSavedUI();
+      filterCardsAndMap();
+    }
+
+    function toggleSaveActiveLand() {
+      if (activeLand) toggleSaveById(activeLand.id);
+    }
+
+    function toggleSavedDrawer() {
+      const modal = document.getElementById('saved-modal');
+      modal.classList.toggle('hidden');
+      modal.classList.toggle('flex');
+    }
+
+    function updateInspector(item) {
+      activeLand = item;
+      const fotoEl = document.getElementById('preview-foto');
+      fotoEl.onerror = () => {
+        fotoEl.onerror = null;
+        fotoEl.src = getSatelitLahanSvg(item.kecamatan, item.luas, item.lat, item.lng);
+      };
+      fotoEl.src = item.foto;
+
+      document.getElementById('preview-judul').textContent = item.nama;
+      document.getElementById('preview-lokasi').textContent = item.alamat;
+      document.getElementById('preview-luas').textContent = item.luas;
+      document.getElementById('preview-status').textContent = item.status || 'SHM';
+      document.getElementById('preview-harga').textContent = item.harga;
+
+      document.getElementById('seller-name').textContent = item.penjualNama;
+      document.getElementById('seller-address').textContent = item.alamat;
+      document.getElementById('seller-phone-display').textContent = item.penjualKontakText;
+      document.getElementById('seller-source').textContent = item.sumberListing;
+      document.getElementById('btn-call-seller').href = `tel:${item.penjualTelp}`;
+
+      const waMsg = encodeURIComponent(
+        `Halo ${item.penjualNama}, saya melihat informasi tanah *${item.nama}* (${item.alamat}, Luas ${item.luas}, ${item.status}) melalui aplikasi TENGOK.LAH Sleman. Apakah lahan tersebut masih tersedia?`
+      );
+      document.getElementById('btn-wa-seller').href = `https://wa.me/${item.penjualWa}?text=${waMsg}`;
+      document.getElementById('btn-gmaps').href = `https://www.google.com/maps?q=${item.lat},${item.lng}`;
+      document.getElementById('btn-listing-portal').href = item.portalUrl;
+
+      updateSavedUI();
+
+      if (radiusCircle) map.removeLayer(radiusCircle);
+      radiusCircle = L.circle([item.lat, item.lng], {
+        radius: currentRadiusKm * 1000,
+        color: '#FF6242',
+        fillColor: '#C8F74A',
+        fillOpacity: 0.16,
+        weight: 2.5,
+        dashArray: '6, 6'
+      }).addTo(map);
+
+      const listEl = document.getElementById('nearby-facilities-list');
+      const nearby = fasilitasData
+        .map(f => ({ ...f, dist: calcDistanceKm(item.lat, item.lng, f.lat, f.lng) }))
+        .filter(f => f.dist <= currentRadiusKm)
+        .sort((a, b) => a.dist - b.dist);
+
+      if (nearby.length === 0) {
+        listEl.innerHTML = `<li class="text-ink/55">Belum ada fasilitas dalam radius ${currentRadiusKm.toFixed(1)} km. Geser slider ke kanan!</li>`;
+      } else {
+        listEl.innerHTML = nearby.map(f => `
+          <li class="flex items-center justify-between py-1 border-b border-ink/10 last:border-none">
+            <div class="truncate pr-2">
+              <span class="font-bold text-ink block truncate">${f.nama}</span>
+              <span class="text-[10px] text-ink/60">${f.kategori}</span>
+            </div>
+            <span class="font-mono font-bold text-coral shrink-0">${f.dist.toFixed(2)} km</span>
+          </li>
+        `).join('');
+      }
+    }
+
+    function selectLandById(id, shouldScroll = true) {
+      const item = tanahData.find(t => t.id === id);
+      if (!item) return;
+      if (shouldScroll) {
+        document.getElementById('explore-map').scrollIntoView({ behavior: 'smooth' });
+      }
+      map.flyTo([item.lat, item.lng], 14, { duration: 1 });
+      updateInspector(item);
+      const found = landMarkers.find(m => m.id === id);
+      if (found) found.marker.openPopup();
+    }
+
+    function focusFacilityOnMap(lat, lng) {
+      document.getElementById('explore-map').scrollIntoView({ behavior: 'smooth' });
+      map.flyTo([lat, lng], 15, { duration: 1 });
+    }
+
+    function renderFacilitiesDirectory() {
+      const grid = document.getElementById('facilities-grid');
+      grid.innerHTML = fasilitasData.map(f => `
+        <div onclick="focusFacilityOnMap(${f.lat}, ${f.lng})" class="pop-card pop-card-hover rounded-2xl p-3.5 cursor-pointer flex items-start justify-between gap-2">
+          <div>
+            <span class="inline-block rounded-full bg-skyvibe/35 border border-ink px-2 py-0.5 font-mono text-[10px] font-bold text-ink">${f.kategori}</span>
+            <h4 class="font-display text-sm font-extrabold text-ink mt-1.5">${f.nama}</h4>
+            <p class="text-xs text-ink/70 mt-0.5">${f.ket || 'Fasilitas Umum Kabupaten Sleman'}</p>
+          </div>
+          <span class="h-8 w-8 rounded-full bg-paper border border-ink flex items-center justify-center shrink-0 text-xs">📍</span>
+        </div>
+      `).join('');
+    }
+
+    function renderCards(items) {
+      document.getElementById('filtered-count-label').textContent = items.length;
+      const container = document.getElementById('land-cards-container');
+      container.innerHTML = items.map((item, idx) => {
+        const isSaved = savedIds.includes(item.id);
+        const fallbackImg = getSatelitLahanSvg(item.kecamatan, item.luas, item.lat, item.lng);
+        const waMsg = encodeURIComponent(
+          `Halo ${item.penjualNama}, saya ingin menanyakan ketersediaan tanah *${item.nama}* (${item.alamat}, ${item.luas}) yang tercantum di TENGOK.LAH Sleman.`
+        );
+        return `
+        <article class="pop-card pop-card-hover rounded-[1.75rem] overflow-hidden flex flex-col justify-between">
+          <div onclick="selectLandById('${item.id}', true)" class="cursor-pointer">
+            <div class="relative h-40 overflow-hidden border-b-2 border-ink bg-ink/10">
+              <img src="${item.foto}" onerror="this.onerror=null;this.src='${fallbackImg}'" alt="${item.nama}" class="h-full w-full object-cover hover:scale-105 transition duration-500" />
+              <span class="absolute top-3 left-3 rounded-full bg-limepop border border-ink px-2.5 py-0.5 font-mono text-[10px] font-bold text-ink">
+                #${idx + 1} ${item.kecamatan.toUpperCase()}
+              </span>
+              <span class="absolute bottom-2 right-2 rounded-full bg-ink text-white px-2.5 py-0.5 font-mono text-[10px] font-bold">
+                ${item.luas} • ${item.status}
+              </span>
+            </div>
+            <div class="p-4 space-y-2">
+              <h3 class="font-display text-base font-extrabold text-ink leading-snug">${item.nama}</h3>
+              <p class="text-xs text-ink/75 line-clamp-2">${item.deskripsi}</p>
+              <div class="rounded-xl bg-paper border border-ink p-2 text-[10px]">
+                <span class="font-mono font-bold text-coral block">FASILITAS DEKAT:</span>
+                <span class="text-ink/85 line-clamp-1">${item.fasilitasHighlight}</span>
+              </div>
+              <div class="rounded-xl bg-skyvibe/20 border border-ink p-2.5 text-[11px]">
+                <span class="block font-mono font-bold text-ink/60">PEMILIK / PENJUAL ASLI:</span>
+                <strong class="text-ink block line-clamp-1">${item.penjualNama}</strong>
+                <span class="font-mono font-bold text-ink block mt-0.5">${item.penjualKontakText}</span>
+              </div>
+            </div>
+          </div>
+          <div class="px-4 pb-4 pt-2 space-y-2 border-t border-ink/10">
+            <div class="flex items-center justify-between">
+              <span onclick="selectLandById('${item.id}', true)" class="font-mono text-xs font-extrabold text-coral cursor-pointer">${item.harga}</span>
+              <button type="button" onclick="toggleSaveById('${item.id}')" class="h-8 w-8 rounded-full border border-ink bg-white flex items-center justify-center hover:bg-butter transition cursor-pointer" title="Simpan Favorit">
+                <i class="${isSaved ? 'ph-fill ph-heart text-coral' : 'ph-bold ph-heart text-ink'}"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <a href="tel:${item.penjualTelp}" class="pop-btn rounded-xl bg-white py-1.5 px-2 text-center font-display text-[11px] font-extrabold text-ink flex items-center justify-center gap-1">
+                <i class="ph-bold ph-phone text-coral"></i> Telepon Pemilik
+              </a>
+              <a href="https://wa.me/${item.penjualWa}?text=${waMsg}" target="_blank" rel="noopener" class="pop-btn rounded-xl bg-limepop py-1.5 px-2 text-center font-display text-[11px] font-extrabold text-ink flex items-center justify-center gap-1">
+                <i class="ph-bold ph-whatsapp-logo"></i> Chat Pemilik
+              </a>
+            </div>
+          </div>
+        </article>
+      `;
+      }).join('');
+    }
+
+    function filterCardsAndMap() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase();
+      const area = document.getElementById('filter-kecamatan').value;
+      const filtered = tanahData.filter(item => {
+        const matchArea = area === 'all' || item.kecamatan.toLowerCase() === area.toLowerCase();
+        const text = `${item.nama} ${item.kecamatan} ${item.alamat} ${item.deskripsi} ${item.penjualNama} ${item.fasilitasHighlight}`.toLowerCase();
+        return matchArea && (!q || text.includes(q));
+      });
+      renderCards(filtered);
+      if (filtered.length === 1) selectLandById(filtered[0].id, false);
+    }
+
+    function quickFilterArea(area, el) {
+      document.querySelectorAll('#mode-normal-view .chip-tab').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      document.getElementById('filter-kecamatan').value = area;
+      filterCardsAndMap();
+    }
+
+    function resetMapView() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-kecamatan').value = 'all';
+      renderCards(tanahData);
+      if (map) map.flyTo([-7.732, 110.375], 11, { duration: 1 });
+    }
+
+    function onCalcLandChange() {
+      const id = document.getElementById('calc-land-select').value;
+      const item = tanahData.find(t => t.id === id) || tanahData[0];
+      if (!item) return;
+      document.getElementById('calc-area-input').value = item.luasNum || 450;
+      calculateLandBudget();
+    }
+
+    function calculateLandBudget() {
+      const id = document.getElementById('calc-land-select').value;
+      const scheme = document.getElementById('calc-payment-scheme').value;
+      const purpose = document.getElementById('calc-purpose-select').value;
+      const item = tanahData.find(t => t.id === id) || tanahData[0];
+      if (!item) return;
+
+      const customArea = Math.max(1, Number(document.getElementById('calc-area-input').value) || item.luasNum || 400);
+      let base = customArea * (item.hargaPerM2 || 3000000);
+
+      let schemeNote = '';
+      if (scheme === 'cash') {
+        base = base * 0.97;
+        schemeNote = 'Diskon Cash 3% diterapkan.';
+      } else if (scheme === 'termin') {
+        schemeNote = `Estimasi cicilan ± ${formatRupiah(base / 12)} / bulan (12x).`;
+      } else if (scheme === 'kpt') {
+        schemeNote = `Estimasi uang muka (DP 20%): ${formatRupiah(base * 0.2)}.`;
+      }
+
+      const purposeNotes = {
+        kost: 'Perhatikan kedekatan akses kampus/pusat aktivitas.',
+        hunian: 'Periksa lebar jalan akses & zonasi kawasan permukiman.',
+        komersial: 'Pastikan kesesuaian tata ruang (KKPR) & lebar muka jalan.',
+        investasi: 'Cek perkembangan infrastruktur & kenaikan NJOP sekitar.'
+      };
+
+      const tax = base * 0.05;
+      const total = base + tax;
+
+      document.getElementById('calc-base-price').textContent = formatRupiah(base);
+      document.getElementById('calc-tax-price').textContent = formatRupiah(tax);
+      document.getElementById('calc-total-price').textContent = formatRupiah(total);
+      document.getElementById('calc-note').textContent = `${schemeNote} ${purposeNotes[purpose] || ''}`;
+    }
+
+    function renderComparison() {
+      const idA = document.getElementById('compare-a').value;
+      const idB = document.getElementById('compare-b').value;
+      const a = tanahData.find(t => t.id === idA) || tanahData[0];
+      const b = tanahData.find(t => t.id === idB) || tanahData[1];
+      if (!a || !b) return;
+
+      const ugm = { lat: -7.7713, lng: 110.3775 };
+      const distA = calcDistanceKm(a.lat, a.lng, ugm.lat, ugm.lng).toFixed(1);
+      const distB = calcDistanceKm(b.lat, b.lng, ugm.lat, ugm.lng).toFixed(1);
+
+      document.getElementById('compare-table').innerHTML = [a, b].map((item, idx) => {
+        const dist = idx === 0 ? distA : distB;
+        const fallbackImg = getSatelitLahanSvg(item.kecamatan, item.luas, item.lat, item.lng);
+        return `
+          <div class="rounded-2xl border-2 border-ink bg-paper p-3.5 space-y-2">
+            <img src="${item.foto}" onerror="this.onerror=null;this.src='${fallbackImg}'" alt="${item.nama}" class="h-24 w-full object-cover rounded-xl border border-ink" />
+            <h4 class="font-display text-sm font-extrabold text-ink">${item.nama}</h4>
+            <div class="space-y-1 font-mono text-[11px]">
+              <p><span class="text-ink/55">Kapanewon:</span> <b>${item.kecamatan}</b></p>
+              <p><span class="text-ink/55">Luas:</span> <b>${item.luas}</b></p>
+              <p><span class="text-ink/55">Harga:</span> <b class="text-coral">${item.harga}</b></p>
+              <p><span class="text-ink/55">Penjual:</span> <b>${item.penjualNama}</b></p>
+              <p><span class="text-ink/55">Ke UGM:</span> <b>${dist} km</b></p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function initApp() {
+      map = L.map('map', { zoomControl: true }).setView([-7.732, 110.375], 11);
+      currentTileLayer = BASEMAPS.satellite.addTo(map);
+
+      tanahData = FALLBACK_TANAH;
+      fasilitasData = FALLBACK_FASILITAS;
+
+      const h1 = document.getElementById('hero-img-1');
+      if (h1 && tanahData[0]) {
+        h1.onerror = () => { h1.onerror = null; h1.src = getSatelitLahanSvg(tanahData[0].kecamatan, tanahData[0].luas, tanahData[0].lat, tanahData[0].lng); };
+      }
+      const h2 = document.getElementById('hero-img-2');
+      if (h2 && tanahData[1]) {
+        h2.onerror = () => { h2.onerror = null; h2.src = getSatelitLahanSvg(tanahData[1].kecamatan, tanahData[1].luas, tanahData[1].lat, tanahData[1].lng); };
+      }
+
+      document.getElementById('stat-total-lahan').textContent = `${tanahData.length} Spots`;
+      document.getElementById('stat-total-fasilitas').textContent = `${fasilitasData.length} POI`;
+
+      tanahData.forEach(item => {
+        const marker = L.marker([item.lat, item.lng], {
+          icon: createStickerPin(`📍 ${item.kecamatan}`, false)
+        }).addTo(map);
+
+        marker.bindPopup(`
+          <div style="min-width:195px">
+            <strong style="font-size:13px">${item.nama}</strong><br/>
+            <span style="font-size:11px;color:#475569">${item.alamat}</span><br/>
+            <span style="font-size:11px;font-weight:800;color:#FF6242;display:inline-block;margin-top:4px">${item.harga} • ${item.luas}</span><br/>
+            <span style="font-size:10px;color:#0F172A;display:block;margin-top:3px">📞 ${item.penjualNama}</span>
+          </div>
+        `);
+
+        marker.on('click', () => updateInspector(item));
+        landMarkers.push({ id: item.id, marker });
+      });
+
+      fasilitasData.forEach(f => {
+        const fMarker = L.marker([f.lat, f.lng], {
+          icon: createStickerPin(`🏛️ ${f.nama}`, true)
+        }).addTo(map);
+        fMarker.bindPopup(`
+          <div style="min-width:180px">
+            <span style="font-size:10px;font-weight:700;color:#FF6242">${f.kategori}</span><br/>
+            <strong style="font-size:12px">${f.nama}</strong><br/>
+            <span style="font-size:11px;color:#475569">${f.ket}</span>
+          </div>
+        `);
+      });
+
+      const optionsHtml = tanahData.map(t => `<option value="${t.id}">${t.kecamatan} — ${t.nama} (${t.luas})</option>`).join('');
+      document.getElementById('calc-land-select').innerHTML = optionsHtml;
+      document.getElementById('compare-a').innerHTML = optionsHtml;
+      document.getElementById('compare-b').innerHTML = optionsHtml;
+      if (tanahData[1]) document.getElementById('compare-b').value = tanahData[1].id;
+
+      renderFacilitiesDirectory();
+      renderCards(tanahData);
+      renderSimbahCards(tanahData);
+      if (tanahData[0]) updateInspector(tanahData[0]);
+      onCalcLandChange();
+      renderComparison();
+      calculatePromoSimulation();
+      updateSavedUI();
+
+      setTimeout(() => map.invalidateSize(), 300);
+    }
+
+    document.getElementById('radius-range').addEventListener('input', (e) => {
+      currentRadiusKm = Number(e.target.value);
+      document.getElementById('radius-value-label').textContent = `${currentRadiusKm.toFixed(1)} km`;
+      if (activeLand) updateInspector(activeLand);
+    });
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
