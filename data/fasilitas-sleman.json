@@ -1,0 +1,14 @@
+{
+  "kabupaten": "Kabupaten Sleman",
+  "kategori_fasilitas": [
+    { "kode": "jalan_utama", "label": "Jalan Utama", "ikon": "🛣️" },
+    { "kode": "pusat_perbelanjaan", "label": "Pusat Perbelanjaan", "ikon": "🛒" },
+    { "kode": "sekolah", "label": "Sekolah", "ikon": "🏫" },
+    { "kode": "rumah_sakit", "label": "Rumah Sakit", "ikon": "🏥" }
+  ],
+  "indikator_aksesibilitas": [
+    "Akses jalan baik",
+    "Dekat fasilitas umum",
+    "Lingkungan aman"
+  ]
+}
