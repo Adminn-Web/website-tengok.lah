@@ -1,0 +1,86 @@
+[
+  {
+    "id": "LHN-001",
+    "judul": "Tanah Strategis di Mlati",
+    "kecamatan": "Mlati",
+    "desa": "Sinduadi",
+    "lokasi_lengkap": "Jl. Kabupaten Km 7, Sinduadi, Mlati, Sleman",
+    "harga": 1250000000,
+    "luas_m2": 500,
+    "harga_per_m2": 2500000,
+    "sertifikat": "SHM",
+    "akses_jalan": "Aspal Lebar (Mobil Simpangan)",
+    "status_ketersediaan": "Tersedia",
+    "status_moderasi": "Disetujui",
+    "koordinat": [-7.7435, 110.3582],
+    "foto": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
+    "deskripsi": "Tanah strategis dengan akses jalan aspal lebar, kontur datar siap bangun, sangat cocok untuk hunian maupun investasi jangka panjang.",
+    "pemilik": {
+      "nama": "Budi Santoso",
+      "whatsapp": "6281234567890",
+      "email": "budi.santoso@lahanmap.id"
+    },
+    "jarak_fasilitas": {
+      "jalan_utama": "1,2 km (±3 mnt)",
+      "pusat_perbelanjaan": "2,5 km (±6 mnt)",
+      "sekolah": "1,8 km (±5 mnt)",
+      "rumah_sakit": "3,0 km (±7 mnt)"
+    }
+  },
+  {
+    "id": "LHN-002",
+    "judul": "Tanah Produktif di Depok",
+    "kecamatan": "Depok",
+    "desa": "Condongcatur",
+    "lokasi_lengkap": "Jl. Anggajaya, Condongcatur, Depok, Sleman",
+    "harga": 980000000,
+    "luas_m2": 420,
+    "harga_per_m2": 2333333,
+    "sertifikat": "SHM",
+    "akses_jalan": "Aspal Lebar (Mobil Simpangan)",
+    "status_ketersediaan": "Tersedia",
+    "status_moderasi": "Disetujui",
+    "koordinat": [-7.7568, 110.4021],
+    "foto": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80",
+    "deskripsi": "Lahan produktif di kawasan pendidikan Depok dengan lingkungan berkembang pesat dan akses mudah ke jalur utama.",
+    "pemilik": {
+      "nama": "Budi Santoso",
+      "whatsapp": "6281234567890",
+      "email": "budi.santoso@lahanmap.id"
+    },
+    "jarak_fasilitas": {
+      "jalan_utama": "0,8 km (±2 mnt)",
+      "pusat_perbelanjaan": "1,9 km (±5 mnt)",
+      "sekolah": "1,1 km (±3 mnt)",
+      "rumah_sakit": "2,4 km (±6 mnt)"
+    }
+  },
+  {
+    "id": "LHN-003",
+    "judul": "Tanah Luas di Tridadi Sleman",
+    "kecamatan": "Sleman",
+    "desa": "Tridadi",
+    "lokasi_lengkap": "Jl. Magelang Km 11, Tridadi, Sleman",
+    "harga": 2100000000,
+    "luas_m2": 950,
+    "harga_per_m2": 2210526,
+    "sertifikat": "SHM",
+    "akses_jalan": "Jalan Raya Utama",
+    "status_ketersediaan": "Tersedia",
+    "status_moderasi": "Disetujui",
+    "koordinat": [-7.7164, 110.3545],
+    "foto": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+    "deskripsi": "Bidang tanah luas di pusat pemerintahan Kabupaten Sleman dengan udara sejuk dan prospek komersial maupun hunian keluarga.",
+    "pemilik": {
+      "nama": "Siti Rahmawati",
+      "whatsapp": "6281398765432",
+      "email": "siti.rahma@lahanmap.id"
+    },
+    "jarak_fasilitas": {
+      "jalan_utama": "0,5 km (±1 mnt)",
+      "pusat_perbelanjaan": "2,2 km (±6 mnt)",
+      "sekolah": "1,4 km (±4 mnt)",
+      "rumah_sakit": "2,1 km (±5 mnt)"
+    }
+  }
+]
